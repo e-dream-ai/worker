@@ -28,6 +28,15 @@ import { handleFalVideoJob, handleFalImageJob } from './workers/fal-handlers.js'
 import { handleImageNormalizeJob } from './workers/image-normalize.handler.js';
 import { IMAGE_NORMALIZE_QUEUE } from './config/image.config.js';
 
+const ADMIN_PASS_MIN_LENGTH = 16;
+
+if (env.ADMIN_PASS.length < ADMIN_PASS_MIN_LENGTH) {
+  console.error(
+    `ADMIN_PASS must be at least ${ADMIN_PASS_MIN_LENGTH} characters, the worker will not start without it.`
+  );
+  process.exit(1);
+}
+
 WorkerFactory.createWorker('image', handleImageJob);
 WorkerFactory.createWorker('video', handleVideoJob);
 WorkerFactory.createWorker('hunyuanvideo', handleHunyuanVideoJob);
@@ -199,25 +208,25 @@ serverAdapter.setBasePath('/admin/queues');
 
 createBullBoard({
   queues: [
-    new BullMQAdapter(hunyuanVideoQueue),
-    new BullMQAdapter(animatediffVideoQueue),
-    new BullMQAdapter(imageQueue),
-    new BullMQAdapter(deforumQueue),
-    new BullMQAdapter(enhanceVideoQueue),
-    new BullMQAdapter(wanT2VQueue),
-    new BullMQAdapter(wanI2VQueue),
-    new BullMQAdapter(wanI2VLoraQueue),
-    new BullMQAdapter(qwenImageQueue),
-    new BullMQAdapter(zImageTurboQueue),
-    new BullMQAdapter(ltxI2VQueue),
-    new BullMQAdapter(nvidiaVsrQueue),
-    new BullMQAdapter(videoingestQueue),
-    new BullMQAdapter(discoDiffusionQueue),
-    new BullMQAdapter(falVideoQueue),
-    new BullMQAdapter(falImageQueue),
-    new BullMQAdapter(imageNormalizeQueue),
-    new BullMQAdapter(marketingQueue),
-  ],
+    hunyuanVideoQueue,
+    animatediffVideoQueue,
+    imageQueue,
+    deforumQueue,
+    enhanceVideoQueue,
+    wanT2VQueue,
+    wanI2VQueue,
+    wanI2VLoraQueue,
+    qwenImageQueue,
+    zImageTurboQueue,
+    ltxI2VQueue,
+    nvidiaVsrQueue,
+    videoingestQueue,
+    discoDiffusionQueue,
+    falVideoQueue,
+    falImageQueue,
+    imageNormalizeQueue,
+    marketingQueue,
+  ].map((queue) => new BullMQAdapter(queue, { readOnlyMode: true })),
   serverAdapter: serverAdapter,
 });
 

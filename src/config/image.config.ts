@@ -1,3 +1,5 @@
+import type { FetchLimits } from '../utils/bounded-fetch.js';
+
 export type ImagePresetName = 'dream' | 'thumbnail' | 'avatar';
 
 export interface ImagePreset {
@@ -22,6 +24,8 @@ export const WEBP_EFFORT = 4;
 export const MAX_IMAGE_INPUT_PIXELS = 50_000_000;
 export const MAX_IMAGE_INPUT_BYTES = 50 * 1024 * 1024;
 export const BACKEND_REQUEST_TIMEOUT_MS = 30_000;
+export const IMAGE_FETCH_LIMITS = { maxBytes: MAX_IMAGE_INPUT_BYTES, timeoutMs: 60_000 } as const satisfies FetchLimits;
+export const IMAGE_PROBE_LIMITS = { maxBytes: 64 * 1024, timeoutMs: 10_000 } as const satisfies FetchLimits;
 
 export const LOCAL_IMAGE_EXTENSIONS: ReadonlySet<string> = new Set([
   'jpg',
