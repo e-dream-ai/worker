@@ -1,7 +1,6 @@
 import { S3Client, PutObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { Readable } from 'stream';
-import { readFileSync, existsSync } from 'fs';
 import { extname } from 'path';
 import env from '../shared/env.js';
 
@@ -302,64 +301,6 @@ export class R2UploadService {
     } catch (error: any) {
       console.error('[R2UploadService.uploadImageStreamToR2]', {
         jobId,
-        filename,
-        bucketName: this.bucketName,
-        error: error.message || 'Unknown error',
-        stack: error.stack,
-      });
-      throw error;
-    }
-  }
-
-  async uploadImageToR2(imagePath: string, jobId: string, filename?: string): Promise<string> {
-    if (!this.s3Client) {
-      const error = new Error(
-        'R2 is not configured. Please set R2_ENDPOINT_URL, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, and R2_BUCKET_NAME environment variables.'
-      );
-      console.error('[R2UploadService.uploadImageToR2]', {
-        jobId,
-        imagePath,
-        filename,
-        error: error.message,
-      });
-      throw error;
-    }
-
-    if (!existsSync(imagePath)) {
-      const error = new Error(`Image file not found: ${imagePath}`);
-      console.error('[R2UploadService.uploadImageToR2]', {
-        jobId,
-        imagePath,
-        filename,
-        error: error.message,
-      });
-      throw error;
-    }
-
-    try {
-      const imageBuffer = readFileSync(imagePath);
-      const fileExtension = extname(imagePath).toLowerCase();
-      const contentType = this.getMimeTypeFromExtension(fileExtension);
-
-      const objectKey = filename
-        ? `${this.imageDirectory}/${filename}`
-        : `${this.imageDirectory}/${jobId}-${Date.now()}${fileExtension}`;
-
-      // Upload to R2
-      const command = new PutObjectCommand({
-        Bucket: this.bucketName,
-        Key: objectKey,
-        Body: imageBuffer,
-        ContentType: contentType,
-      });
-
-      await this.s3Client.send(command);
-
-      return await this.generatePresignedUrl(objectKey);
-    } catch (error: any) {
-      console.error('[R2UploadService.uploadImageToR2]', {
-        jobId,
-        imagePath,
         filename,
         bucketName: this.bucketName,
         error: error.message || 'Unknown error',

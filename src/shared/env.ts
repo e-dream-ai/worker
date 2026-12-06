@@ -1,5 +1,8 @@
 import 'dotenv/config';
-import { bool, cleanEnv, num, port, str } from 'envalid';
+import { bool, cleanEnv, makeExactValidator, num, port, str } from 'envalid';
+import { parseHostList } from '../utils/media-input.js';
+
+const hostList = makeExactValidator<ReadonlySet<string>>(parseHostList);
 
 export const env = cleanEnv(process.env, {
   NODE_ENV: str({ choices: ['development', 'test', 'production', 'stage'], default: 'development' }),
@@ -38,6 +41,8 @@ export const env = cleanEnv(process.env, {
   R2_PRESIGNED_EXPIRY: str({ default: '86400' }),
 
   IMAGE_INGEST_CONCURRENCY: num({ default: 2 }),
+
+  INPUT_MEDIA_ALLOWED_HOSTS: hostList({ default: new Set<string>() }),
 
   WORKER_URL: str({ default: 'http://localhost:3000' }),
   VIDEO_SERVICE_URL: str({ default: 'http://localhost:5000' }),

@@ -9,21 +9,58 @@ import {
   sameSize,
   withGeometry,
 } from '../utils/image-geometry.js';
-import { readFileSync } from 'fs';
-import { existsSync } from 'fs';
+import { MEDIA_INPUT_DESCRIPTION, isUuid, parseAllowedUrl } from '../utils/media-input.js';
+import { fetchBounded } from '../utils/bounded-fetch.js';
+import { IMAGE_FETCH_LIMITS } from '../config/image.config.js';
+import { DEFORUM_MAX_FRAMES, DEFORUM_SETTINGS } from '../config/deforum.config.js';
+import { DISCO_SETTINGS } from '../config/disco.config.js';
+import { SettingsSchema, listKeys, parseSettings } from '../utils/settings-parser.js';
+import env from '../shared/env.js';
 import { endpoints } from '../config/runpod.config.js';
 import { StatusHandlerService } from '../services/status-handler.service.js';
 import { submitOrResumeRunpodJob } from '../services/runpod-job.service.js';
-import { R2UploadService } from '../services/r2-upload.service.js';
 import { VideoServiceClient } from '../services/video-service.client.js';
 import { canIngestImageLocally, ingestImageLocally } from '../services/image-ingest.service.js';
 import { UnsupportedLocalImageError } from '../services/image-normalize.service.js';
 
 const statusHandler = new StatusHandlerService();
-const r2UploadService = new R2UploadService();
 const videoServiceClient = new VideoServiceClient();
 
-const DEFORUM_MAX_FRAMES = 3000;
+const JOB_CONTROL_KEYS: ReadonlySet<string> = new Set([
+  'dream_uuid',
+  'user_id',
+  'use_global_key',
+  'infinidream_algorithm',
+  'auto_upload',
+  'previous_dream_status',
+  'run_id',
+  'run_started_at',
+  'runpod_id',
+  'fal_request_id',
+  'cancelled_by_user',
+  'cancel_runpod',
+]);
+
+const isFrameKey = (key: string): boolean => /^\d+$/.test(key);
+
+async function parseJobSettings(
+  job: Job,
+  input: Readonly<Record<string, unknown>>,
+  schema: SettingsSchema,
+  label: string
+): Promise<Record<string, unknown>> {
+  const userSettings = Object.fromEntries(Object.entries(input).filter(([key]) => !JOB_CONTROL_KEYS.has(key)));
+  const { settings, ignored, invalid } = parseSettings(userSettings, schema);
+
+  if (invalid.length > 0) {
+    throw new UnrecoverableError(`Invalid ${label} settings: ${listKeys(invalid)}`);
+  }
+  if (ignored.length > 0) {
+    await job.log(`${new Date().toISOString()}: Ignored unsupported ${label} settings: ${listKeys(ignored)}`);
+  }
+
+  return settings;
+}
 
 interface Wan22T2V720Params {
   prompt: string;
@@ -334,32 +371,23 @@ export async function handleDeforumVideoJob(job: Job): Promise<any> {
     );
   }
 
-  const prompts = {};
-  const otherParams = {};
-
+  const numberedPrompts: Record<string, unknown> = {};
+  const options: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(promptData)) {
-    if (/^\d+$/.test(key)) {
-      prompts[key] = value;
-    } else {
-      otherParams[key] = value;
-    }
+    (isFrameKey(key) ? numberedPrompts : options)[key] = value;
   }
+
+  const settings = await parseJobSettings(
+    job,
+    { ...options, prompts: options.prompts ?? numberedPrompts },
+    DEFORUM_SETTINGS,
+    'Deforum'
+  );
 
   const runpodId = await submitOrResumeRunpodJob(
     job,
     endpoints.deforum,
-    {
-      input: {
-        settings: {
-          batch_name: String(job.id),
-          prompts,
-          ...otherParams,
-          output_name: undefined,
-          input_file_path: undefined,
-          custom_output_path: undefined,
-        },
-      },
-    },
+    { input: { settings: { ...settings, batch_name: String(job.id) } } },
     30000
   );
   const result = await statusHandler.handleStatus(endpoints.deforum, runpodId, job);
@@ -380,7 +408,6 @@ export async function handleEnhanceVideoJob(job: Job): Promise<any> {
   const {
     video_url,
     video_uuid,
-    video_path,
     upscale_factor = 2,
     interpolation_factor = 2,
     output_fps,
@@ -409,20 +436,17 @@ export async function handleEnhanceVideoJob(job: Job): Promise<any> {
     input.output_fps = output_fps;
   }
 
-  const provided = [video_url, video_uuid, video_path].filter(Boolean);
-  if (provided.length === 0) {
-    throw new Error("Provide one of 'video_url', 'video_uuid', or 'video_path'");
-  }
-  if (provided.length > 1) {
-    throw new Error("Provide only one of 'video_url', 'video_uuid', or 'video_path'");
+  if (Boolean(video_url) === Boolean(video_uuid)) {
+    throw new UnrecoverableError("Provide exactly one of 'video_url' or 'video_uuid'");
   }
 
   if (video_url) {
-    input.video_url = video_url;
-  } else if (video_uuid) {
+    input.video_url = requireAllowedUrl(String(video_url), 'Video');
+  } else {
+    if (typeof video_uuid !== 'string' || !isUuid(video_uuid)) {
+      throw new UnrecoverableError("'video_uuid' must be a dream UUID");
+    }
     input.video_uuid = video_uuid;
-  } else if (video_path) {
-    input.video_path = video_path;
   }
 
   const runpodId = await submitOrResumeRunpodJob(job, endpoints.enhance, { input }, 30000);
@@ -553,13 +577,13 @@ export async function handleWanI2VJob(job: Job): Promise<any> {
   }
 
   if (!image || typeof image !== 'string') {
-    throw new Error('image is required and must be a string URL, local file path, base64 string, or dream UUID');
+    throw new Error(`image is required and must be ${MEDIA_INPUT_DESCRIPTION}`);
   }
 
   // Build input parameters
   const input: Record<string, unknown> = {
     prompt,
-    image: await processImageForEndpoint(image, String(job.id)),
+    image: await processImageForEndpoint(image),
     duration,
     num_inference_steps,
     seed,
@@ -614,11 +638,6 @@ export async function handleWanI2VJob(job: Job): Promise<any> {
   return result;
 }
 
-function isUuid(str: string): boolean {
-  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-  return uuidRegex.test(str);
-}
-
 async function resolveUrlFromDreamUuid(dreamUuid: string, expectedMediaType?: string): Promise<string> {
   try {
     const dream = await videoServiceClient.getDreamInfo(dreamUuid);
@@ -669,7 +688,7 @@ async function resolveImageFromDreamUuid(
      * `original_video` is the untouched upload. When we are going to re-encode
      * the image anyway, start from the master — delivering from the webp instead
      * costs 34.7dB for nothing. The backend only returns `original_video` to
-     * callers identifying as EdreamSDK, which VideoServiceClient does.
+     * the dream's owner or an admin, and the worker's key is an admin's.
      */
     const imageUrl =
       rendition === 'original' ? dream.original_video || dream.video : dream.video || dream.original_video;
@@ -698,38 +717,22 @@ async function resolveImageFromDreamUuid(
   }
 }
 
-export async function processImageForEndpoint(imageInput: string, jobId: string): Promise<string> {
+export async function processImageForEndpoint(imageInput: string): Promise<string> {
   if (isUuid(imageInput)) {
     return (await resolveImageFromDreamUuid(imageInput)).url;
   }
 
-  const isUrl = imageInput.startsWith('http://') || imageInput.startsWith('https://');
+  return requireAllowedUrl(imageInput, 'Image');
+}
 
-  if (isUrl) {
-    return imageInput;
+function requireAllowedUrl(input: string, label: string): string {
+  const url = parseAllowedUrl(input, env.INPUT_MEDIA_ALLOWED_HOSTS);
+
+  if (!url) {
+    throw new UnrecoverableError(`${label} input "${describeInput(input)}" must be ${MEDIA_INPUT_DESCRIPTION}`);
   }
 
-  if (existsSync(imageInput)) {
-    try {
-      const presignedUrl = await r2UploadService.uploadImageToR2(imageInput, jobId);
-      return presignedUrl;
-    } catch (error: any) {
-      console.warn(`R2 upload failed for ${imageInput}, falling back to base64: ${error.message}`);
-      try {
-        const imageBuffer = readFileSync(imageInput);
-        return imageBuffer.toString('base64');
-      } catch (readError: any) {
-        throw new Error(`Failed to process image file ${imageInput}: ${readError.message}`);
-      }
-    }
-  }
-
-  try {
-    Buffer.from(imageInput, 'base64');
-    return imageInput;
-  } catch {
-    throw new Error(`Image input "${imageInput}" is not a valid URL, existing file path, base64 string, or dream UUID`);
-  }
+  return url.href;
 }
 
 export interface NormalizedImage {
@@ -755,12 +758,11 @@ function describeInput(imageInput: string): string {
  */
 export async function processImageForModel(
   imageInput: string,
-  jobId: string,
   candidates: NonEmptyArray<ImageSize>
 ): Promise<NormalizedImage> {
   const resolved: ResolvedImage = isUuid(imageInput)
     ? await resolveImageFromDreamUuid(imageInput, 'original')
-    : { url: await processImageForEndpoint(imageInput, jobId) };
+    : { url: await processImageForEndpoint(imageInput) };
 
   if (!isTransformableUrl(resolved.url)) {
     console.warn(`[geometry] ${describeInput(imageInput)} is not a transformable URL, sending it unchanged`);
@@ -787,20 +789,9 @@ export async function processImageForModel(
   return { url: withGeometry(resolved.url, target), target };
 }
 
-async function fetchUrlAsBase64(url: string): Promise<string> {
-  const { fetch } = await import('undici');
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(`Failed to download from ${url}: ${response.status}`);
-  }
-  const buffer = Buffer.from(await response.arrayBuffer());
-  return buffer.toString('base64');
-}
-
-async function processImageAsBase64ForComfyUI(imageInput: string, jobId: string): Promise<string> {
-  const resolved = await processImageForEndpoint(imageInput, jobId);
-  const isUrl = resolved.startsWith('http://') || resolved.startsWith('https://');
-  return isUrl ? fetchUrlAsBase64(resolved) : resolved;
+async function processImageAsBase64ForComfyUI(imageInput: string): Promise<string> {
+  const image = await fetchBounded(await processImageForEndpoint(imageInput), IMAGE_FETCH_LIMITS);
+  return image.toString('base64');
 }
 
 export async function handleWanI2VLoraJob(job: Job): Promise<any> {
@@ -835,16 +826,16 @@ export async function handleWanI2VLoraJob(job: Job): Promise<any> {
 
   if (image) {
     if (typeof image !== 'string') {
-      throw new Error('image must be a string URL, local file path, base64 string, or dream UUID');
+      throw new Error(`image must be ${MEDIA_INPUT_DESCRIPTION}`);
     }
-    input.image = await processImageForEndpoint(image, String(job.id));
+    input.image = await processImageForEndpoint(image);
   }
 
   if (last_image) {
     if (typeof last_image !== 'string') {
-      throw new Error('last_image must be a string URL, local file path, base64 string, or dream UUID');
+      throw new Error(`last_image must be ${MEDIA_INPUT_DESCRIPTION}`);
     }
-    input.last_image = await processImageForEndpoint(last_image, String(job.id));
+    input.last_image = await processImageForEndpoint(last_image);
   }
 
   if (loras && Array.isArray(loras)) {
@@ -966,7 +957,10 @@ export async function handleZImageTurboJob(job: Job): Promise<any> {
   };
 
   if (image) {
-    input.image = image;
+    if (typeof image !== 'string') {
+      throw new Error(`image must be ${MEDIA_INPUT_DESCRIPTION}`);
+    }
+    input.image = await processImageForEndpoint(image);
     input.strength = strength;
   }
 
@@ -1053,12 +1047,12 @@ export async function handleLtxI2VJob(job: Job): Promise<any> {
   }
 
   if (!image || typeof image !== 'string') {
-    throw new Error('source_dream_uuid is required and must be a URL, local file path, base64 string, or dream UUID');
+    throw new Error(`source_dream_uuid is required and must be ${MEDIA_INPUT_DESCRIPTION}`);
   }
 
   const [resolvedImage, resolvedEndImage] = await Promise.all([
-    processImageAsBase64ForComfyUI(image, String(job.id)),
-    endImage ? processImageAsBase64ForComfyUI(endImage, String(job.id)) : Promise.resolve(undefined),
+    processImageAsBase64ForComfyUI(image),
+    endImage ? processImageAsBase64ForComfyUI(endImage) : Promise.resolve(undefined),
   ]);
 
   // Build LoRA config for Power Lora Loader — supports single lora param or high_noise_loras array
@@ -1156,14 +1150,15 @@ export async function handleNvidiaVsrJob(job: Job): Promise<any> {
     throw new Error(`quality must be one of: ${VALID_QUALITIES.join(', ')}`);
   }
 
-  if (!video_url && !video_uuid) {
+  const videoInput = video_url || video_uuid;
+
+  if (!videoInput || typeof videoInput !== 'string') {
     throw new Error("Provide one of 'video_url' or 'video_uuid'");
   }
 
-  const resolvedUrl =
-    video_url && (video_url.startsWith('http://') || video_url.startsWith('https://'))
-      ? video_url
-      : await resolveUrlFromDreamUuid(video_url || video_uuid!);
+  const resolvedUrl = isUuid(videoInput)
+    ? await resolveUrlFromDreamUuid(videoInput)
+    : requireAllowedUrl(videoInput, 'Video');
 
   const runpodId = await submitOrResumeRunpodJob(
     job,
@@ -1789,19 +1784,12 @@ function createHunyuanWorkflow(params: {
 }
 
 export async function handleDiscoDiffusionJob(job: Job): Promise<any> {
-  const { dream_uuid, source_dream_uuid, auto_upload = true } = job.data || {};
-  const INTERNAL_KEYS = new Set([
-    'dream_uuid',
-    'source_dream_uuid',
-    'auto_upload',
-    'infinidream_algorithm',
-    'previous_dream_status',
-    'runpod_id',
-  ]);
-  const settings = Object.fromEntries(Object.entries(job.data || {}).filter(([k]) => !INTERNAL_KEYS.has(k)));
+  const { dream_uuid, auto_upload = true, ...promptData } = job.data || {};
+
+  const settings = await parseJobSettings(job, promptData, DISCO_SETTINGS, 'Disco Diffusion');
 
   const input: Record<string, unknown> = {
-    settings: source_dream_uuid ? { ...settings, source_dream_uuid } : settings,
+    settings: { ...settings, batch_name: String(job.id) },
   };
 
   const runpodId = await submitOrResumeRunpodJob(job, endpoints.discoDiffusion, { input });
