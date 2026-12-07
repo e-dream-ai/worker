@@ -49,7 +49,7 @@ The [engines](https://github.com/e-dream-ai/engines) repo has a JSON config and 
 
 ## Environment variables
 
-`src/shared/env.ts` is the source of truth and `.env.example` lists every variable. Every variable has a default, so the worker boots with an empty `.env`; set only what you're testing.
+`src/shared/env.ts` is the source of truth and `.env.example` lists every variable. Every variable except `ADMIN_PASS` has a default, so the worker boots with only that one set; add the rest as you need them.
 
 - **Redis:** `REDISCLOUD_URL`, or `REDIS_HOST` / `REDIS_PORT` / `REDIS_PASSWORD` for a local Redis
 - **fal:** `FAL_KEY`
@@ -63,17 +63,16 @@ The [engines](https://github.com/e-dream-ai/engines) repo has a JSON config and 
   - `RUNPOD_VIDEOINGEST_ENDPOINT_ID`
   - `RUNPOD_DISCODIFFUSION_ENDPOINT_ID`
 - **Cloudflare R2:** `R2_BUCKET_NAME`, `R2_ENDPOINT_URL`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`
+- **Image inputs:** `INPUT_MEDIA_ALLOWED_HOSTS`, a comma-separated list of hostnames (no scheme, port or path) that an image URL in a job may point at, normally the image worker's host for that environment. When it is empty, jobs accept only dream UUIDs as image inputs.
 - **Backend:** `BACKEND_URL`, `BACKEND_API_KEY`, `INTERNAL_API_KEY`
-- **Admin UI:** `ADMIN_PASS` (password for the user `admin`)
+- **Admin UI:** `ADMIN_PASS` (password for the user `admin`, at least 16 characters; the worker refuses to start without it)
 - **Marketing:** see [Marketing Email CLI](#marketing-email-cli)
 
 ## Ops
 
 1. Visit https://www.runpod.io/console/serverless/user/endpoint/89vs9h0qx0g966?tab=requests to see recent activity and cancel jobs you don't wish to keep running.
 2. https://apps.apple.com/us/app/red-2-ui-for-redis/id1491764008?mt=12 is helpful for seeing what's in Redis.
-3. Bull Board (log in as `admin` with `ADMIN_PASS`):
-   - stage: https://gpu-worker-0ac312b41451.herokuapp.com/admin/queues/
-   - alpha: https://gpu-worker-prod-8775591876d9.herokuapp.com/admin/queues
+3. Bull Board is at `/admin/queues` on each worker app (log in as `admin` with `ADMIN_PASS`). It is read-only: it shows queues and jobs but cannot retry, edit or remove them.
 4. To check RunPod worker limits or find out why jobs aren't running, use the [RunPod endpoints CLI](#runpod-endpoints-cli).
 
 ## RunPod endpoints CLI

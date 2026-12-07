@@ -22,15 +22,11 @@ const POLL_INTERVAL_MS = 5000;
  * Models that declare `inputGeometry` get their images snapped to a fixed size
  * first; everything else resolves the way it always has.
  */
-async function resolveInputImage(
-  input: string,
-  jobId: string,
-  geometry?: NonEmptyArray<ImageSize>
-): Promise<NormalizedImage> {
+async function resolveInputImage(input: string, geometry?: NonEmptyArray<ImageSize>): Promise<NormalizedImage> {
   if (geometry) {
-    return processImageForModel(input, jobId, geometry);
+    return processImageForModel(input, geometry);
   }
-  return { url: await processImageForEndpoint(input, jobId) };
+  return { url: await processImageForEndpoint(input) };
 }
 
 export async function handleFalVideoJob(job: Job): Promise<unknown> {
@@ -61,9 +57,9 @@ export async function handleFalVideoJob(job: Job): Promise<unknown> {
   const apiKey = await resolveProviderKey(modelConfig.provider, job);
 
   const [start, end] = await Promise.all([
-    resolveInputImage(image, String(job.id), modelConfig.inputGeometry),
+    resolveInputImage(image, modelConfig.inputGeometry),
     endImage && typeof endImage === 'string'
-      ? resolveInputImage(endImage, String(job.id), modelConfig.inputGeometry)
+      ? resolveInputImage(endImage, modelConfig.inputGeometry)
       : Promise.resolve(undefined),
   ]);
 
@@ -160,7 +156,7 @@ export async function handleFalImageJob(job: Job): Promise<unknown> {
     if (!sourceRef || typeof sourceRef !== 'string') {
       throw new Error(`Model "${infinidream_algorithm}" requires source_dream_uuid`);
     }
-    sourceImageUrl = await processImageForEndpoint(sourceRef, String(job.id));
+    sourceImageUrl = await processImageForEndpoint(sourceRef);
   }
 
   const input: NormalizedImageInput = {

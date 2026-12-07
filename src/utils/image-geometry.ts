@@ -15,6 +15,9 @@
  * to an already-signed URL costs nothing and needs no new storage.
  */
 
+import { IMAGE_PROBE_LIMITS } from '../config/image.config.js';
+import { fetchBounded } from './bounded-fetch.js';
+
 export interface ImageSize {
   readonly width: number;
   readonly height: number;
@@ -104,13 +107,8 @@ export async function probeImageSize(url: string): Promise<ImageSize | undefined
   try {
     const parsed = new URL(url);
     parsed.searchParams.set('format', 'json');
-    const { fetch } = await import('undici');
-    const response = await fetch(parsed.toString());
-    if (!response.ok) {
-      console.warn(`[geometry] size probe returned ${response.status}`);
-      return undefined;
-    }
-    return readProbedSize(await response.json());
+    const body = await fetchBounded(parsed.toString(), IMAGE_PROBE_LIMITS);
+    return readProbedSize(JSON.parse(body.toString('utf8')));
   } catch (error: any) {
     console.warn(`[geometry] size probe failed: ${error.message || error}`);
     return undefined;

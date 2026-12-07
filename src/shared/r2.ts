@@ -1,4 +1,4 @@
-import { GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import env from './env.js';
 
 const R2_REQUEST_TIMEOUT_MS = 30_000;
@@ -62,4 +62,10 @@ export async function putR2Object({
     }),
     { abortSignal: AbortSignal.timeout(R2_REQUEST_TIMEOUT_MS) }
   );
+}
+
+export async function deleteR2Object(key: string): Promise<void> {
+  await getR2Client().send(new DeleteObjectCommand({ Bucket: env.R2_BUCKET_NAME, Key: key }), {
+    abortSignal: AbortSignal.timeout(R2_REQUEST_TIMEOUT_MS),
+  });
 }
