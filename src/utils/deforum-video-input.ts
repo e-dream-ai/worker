@@ -18,15 +18,18 @@ const READABLE_EXTENSIONS: ReadonlySet<string> = new Set(['mp4', 'mov', 'm4v', '
 /** SDXL's native pixel count; larger frames run the GPU out of memory. */
 export const DEFORUM_VIDEO_MAX_PIXELS = 1024 * 1024;
 
+/** Below this SDXL draws mush, so small sources are scaled up to it. */
+export const DEFORUM_VIDEO_MIN_PIXELS = 512 * 512;
+
 const SIZE_STEP = 64;
 const MAX_FPS = 240;
 
 export interface DeforumVideoSource {
   readonly url: string;
-  readonly width?: number | null;
-  readonly height?: number | null;
-  readonly frames?: number | null;
-  readonly fps?: number | null;
+  readonly width?: number | string | null;
+  readonly height?: number | string | null;
+  readonly frames?: number | string | null;
+  readonly fps?: number | string | null;
 }
 
 const extensionOf = (url: string): string => {
@@ -47,19 +50,31 @@ export function pickDeforumVideoUrl(original?: string | null, processed?: string
   return processed || undefined;
 }
 
-/** The source's aspect at no more than `maxPixels`, both sides multiples of 64. */
+/**
+ * The source's aspect, both sides multiples of 64: its own size when that is
+ * between `minPixels` and `maxPixels`, else scaled to the nearer bound.
+ */
 export function fitDeforumSize(
   width: number,
   height: number,
-  maxPixels = DEFORUM_VIDEO_MAX_PIXELS
+  maxPixels = DEFORUM_VIDEO_MAX_PIXELS,
+  minPixels = DEFORUM_VIDEO_MIN_PIXELS
 ): { width: number; height: number } {
-  const scale = Math.min(1, Math.sqrt(maxPixels / (width * height)));
-  const snap = (side: number) => Math.max(SIZE_STEP, Math.floor((side * scale) / SIZE_STEP) * SIZE_STEP);
-  return { width: snap(width), height: snap(height) };
+  const area = width * height;
+  const scale = Math.min(Math.sqrt(maxPixels / area), Math.max(1, Math.sqrt(minPixels / area)));
+  const snap = (round: (n: number) => number) => (side: number) =>
+    Math.max(SIZE_STEP, round((side * scale) / SIZE_STEP) * SIZE_STEP);
+  const nearest = { width: snap(Math.round)(width), height: snap(Math.round)(height) };
+  return nearest.width * nearest.height <= maxPixels
+    ? nearest
+    : { width: snap(Math.floor)(width), height: snap(Math.floor)(height) };
 }
 
-const positive = (value: number | null | undefined): number | undefined =>
-  typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : undefined;
+/** The API sends some numbers as strings (`processedVideoFPS` is a decimal column). */
+const positive = (value: unknown): number | undefined => {
+  const number = typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
+  return typeof number === 'number' && Number.isFinite(number) && number > 0 ? number : undefined;
+};
 
 /**
  * Settings for a Video Input render of `source`, on top of the user's
@@ -84,7 +99,7 @@ export function deforumVideoInputSettings(
     result.fps = Math.min(MAX_FPS, Math.max(1, Math.round(sourceFps)));
   }
 
-  const requested = positive(settings.max_frames as number | undefined);
+  const requested = positive(settings.max_frames);
   if (requested) {
     // A set length: extract only what is rendered; a shorter source ends it sooner.
     result.hybrid_use_full_video = false;

@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { DEFORUM_MAX_FRAMES } from '../config/deforum.config.js';
 import {
   DEFORUM_VIDEO_MAX_PIXELS,
+  DEFORUM_VIDEO_MIN_PIXELS,
   deforumVideoInputSettings,
   fitDeforumSize,
   pickDeforumVideoUrl,
@@ -35,12 +36,28 @@ describe('fitDeforumSize', () => {
     [3840, 2160, 1344, 768],
     [1080, 1920, 768, 1344],
     [1024, 1024, 1024, 1024],
-    [640, 360, 640, 320],
-    [100, 40, 64, 64],
+    [800, 600, 832, 576],
+    [640, 360, 704, 384],
+    [320, 180, 704, 384],
+    [100, 40, 832, 320],
   ])('%ix%i renders at %ix%i', (width, height, outWidth, outHeight) => {
     const size = fitDeforumSize(width, height);
     expect(size).toEqual({ width: outWidth, height: outHeight });
     expect(size.width * size.height).toBeLessThanOrEqual(DEFORUM_VIDEO_MAX_PIXELS);
+    expect(size.width * size.height).toBeGreaterThanOrEqual(DEFORUM_VIDEO_MIN_PIXELS);
+  });
+
+  test('keeps the aspect within one 64 px step', () => {
+    for (const [width, height] of [
+      [1920, 1080],
+      [1280, 720],
+      [720, 1280],
+      [1440, 1080],
+      [2048, 1152],
+    ]) {
+      const size = fitDeforumSize(width, height);
+      expect(Math.abs(size.width / size.height - width / height)).toBeLessThan(0.1);
+    }
   });
 });
 
@@ -69,6 +86,11 @@ describe('deforumVideoInputSettings', () => {
       hybrid_use_init_image: false,
       hybrid_use_first_frame_as_init_image: true,
     });
+  });
+
+  test('reads numbers the API sends as strings', () => {
+    const settings = deforumVideoInputSettings({ ...source, fps: '23.976', frames: '96' }, {});
+    expect(settings).toMatchObject({ fps: 24, max_frames: 96 });
   });
 
   test("keeps the user's size and fps", () => {

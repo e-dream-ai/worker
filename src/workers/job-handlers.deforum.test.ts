@@ -50,7 +50,7 @@ beforeEach(() => {
     processedMediaWidth: 1920,
     processedMediaHeight: 1080,
     processedVideoFrames: 240,
-    processedVideoFPS: 24,
+    processedVideoFPS: '24',
   });
 });
 
