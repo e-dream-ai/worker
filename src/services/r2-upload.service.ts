@@ -15,7 +15,7 @@ export class R2UploadService {
     this.bucketName = env.R2_BUCKET_NAME;
     this.uploadDirectory = env.R2_UPLOAD_DIRECTORY;
     this.imageDirectory = env.R2_IMAGE_DIRECTORY;
-    this.presignedExpiry = parseInt(env.R2_PRESIGNED_EXPIRY, 10);
+    this.presignedExpiry = env.R2_PRESIGNED_EXPIRY;
 
     if (env.R2_ENDPOINT_URL && env.R2_ACCESS_KEY_ID && env.R2_SECRET_ACCESS_KEY && env.R2_BUCKET_NAME) {
       this.s3Client = new S3Client({

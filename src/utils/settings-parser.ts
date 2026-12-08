@@ -18,6 +18,8 @@ export const numberBetween = (min: number, max: number) => numeric(z.number().mi
 
 export const integerBetween = (min: number, max: number) => numeric(z.int().min(min).max(max));
 
+export const positiveNumber = numeric(z.number().positive());
+
 export const text = (maxLength: number) =>
   z
     .string()
