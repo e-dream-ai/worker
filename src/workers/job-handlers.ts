@@ -13,7 +13,13 @@ import { MEDIA_INPUT_DESCRIPTION, isUuid, parseAllowedUrl } from '../utils/media
 import { fetchBounded } from '../utils/bounded-fetch.js';
 import { IMAGE_FETCH_LIMITS } from '../config/image.config.js';
 import { DEFORUM_MAX_FRAMES, DEFORUM_SETTINGS } from '../config/deforum.config.js';
-import { DeforumVideoSource, deforumVideoInputSettings, pickDeforumVideoUrl } from '../utils/deforum-video-input.js';
+import {
+  DeforumVideoSource,
+  deforumFrameSize,
+  deforumVideoInputSettings,
+  pickDeforumVideoUrl,
+} from '../utils/deforum-video-input.js';
+import { deforumBlankFrameUrl } from '../services/deforum-blank-frame.service.js';
 import { DISCO_SETTINGS } from '../config/disco.config.js';
 import { SettingsSchema, listKeys, parseSettings } from '../utils/settings-parser.js';
 import env from '../shared/env.js';
@@ -387,7 +393,7 @@ export async function handleDeforumVideoJob(job: Job): Promise<any> {
   const settings =
     source_dream_uuid === undefined || source_dream_uuid === null || source_dream_uuid === ''
       ? userSettings
-      : deforumVideoInputSettings(await resolveDeforumVideoSource(source_dream_uuid), userSettings);
+      : await deforumVideoInput(source_dream_uuid, userSettings);
 
   const runpodId = await submitOrResumeRunpodJob(
     job,
@@ -641,6 +647,15 @@ export async function handleWanI2VJob(job: Job): Promise<any> {
   }
 
   return result;
+}
+
+/** Video Input settings over `source`, with the init image that starts the source blend. */
+async function deforumVideoInput(
+  source: unknown,
+  userSettings: Record<string, unknown>
+): Promise<Record<string, unknown>> {
+  const settings = deforumVideoInputSettings(await resolveDeforumVideoSource(source), userSettings);
+  return { ...settings, use_init: true, init_image: await deforumBlankFrameUrl(deforumFrameSize(settings)) };
 }
 
 async function resolveDeforumVideoSource(input: unknown): Promise<DeforumVideoSource> {

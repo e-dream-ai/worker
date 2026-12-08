@@ -1,11 +1,12 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import type { Job } from 'bullmq';
 
-const { getDreamInfo, submit, handleStatus, uploadGeneratedVideo } = vi.hoisted(() => ({
+const { getDreamInfo, submit, handleStatus, uploadGeneratedVideo, blankFrameUrl } = vi.hoisted(() => ({
   getDreamInfo: vi.fn(),
   submit: vi.fn(),
   handleStatus: vi.fn(),
   uploadGeneratedVideo: vi.fn(),
+  blankFrameUrl: vi.fn(),
 }));
 
 vi.mock('../shared/env.js', async (importOriginal) => {
@@ -27,6 +28,7 @@ vi.mock('../services/status-handler.service.js', () => ({
   },
 }));
 vi.mock('../services/runpod-job.service.js', () => ({ submitOrResumeRunpodJob: submit }));
+vi.mock('../services/deforum-blank-frame.service.js', () => ({ deforumBlankFrameUrl: blankFrameUrl }));
 
 const { handleDeforumVideoJob } = await import('./job-handlers.js');
 
@@ -40,6 +42,9 @@ const sentSettings = () => submit.mock.calls[0][2].input.settings;
 beforeEach(() => {
   vi.clearAllMocks();
   submit.mockResolvedValue('runpod-1');
+  blankFrameUrl.mockImplementation(
+    async ({ width, height }: { width: number; height: number }) => `https://r2/blank-${width}x${height}.png?sig=1`
+  );
   handleStatus.mockResolvedValue({ r2_url: 'https://r2/out.mp4', render_duration: 12 });
   getDreamInfo.mockResolvedValue({
     uuid: SOURCE_UUID,
@@ -68,6 +73,8 @@ describe('handleDeforumVideoJob video input', () => {
       hybrid_composite: 'Normal',
       hybrid_comp_alpha_schedule: '0:(1)',
       hybrid_use_first_frame_as_init_image: false,
+      use_init: true,
+      init_image: 'https://r2/blank-1344x768.png?sig=1',
       width: 1344,
       height: 768,
       fps: 24,
@@ -84,6 +91,13 @@ describe('handleDeforumVideoJob video input', () => {
     await handleDeforumVideoJob(makeJob({ source_dream_uuid: url }));
     expect(getDreamInfo).not.toHaveBeenCalled();
     expect(sentSettings()).toMatchObject({ animation_mode: 'Video Input', video_init_path: url });
+    expect(sentSettings().init_image).toBe('https://r2/blank-768x768.png?sig=1');
+  });
+
+  test("the init image matches the user's size", async () => {
+    await handleDeforumVideoJob(makeJob({ source_dream_uuid: SOURCE_UUID, width: 512, height: 896 }));
+    expect(blankFrameUrl).toHaveBeenCalledWith({ width: 512, height: 896 });
+    expect(sentSettings()).toMatchObject({ width: 512, height: 896, use_init: true });
   });
 
   test.each([
@@ -110,6 +124,7 @@ describe('handleDeforumVideoJob video input', () => {
   test('without a source the render is unchanged', async () => {
     await handleDeforumVideoJob(makeJob({ animation_mode: '3D', max_frames: 60, prompts: { 0: 'a forest' } }));
     expect(getDreamInfo).not.toHaveBeenCalled();
+    expect(blankFrameUrl).not.toHaveBeenCalled();
     expect(sentSettings()).toEqual({
       animation_mode: '3D',
       max_frames: 60,

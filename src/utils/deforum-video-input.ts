@@ -8,8 +8,12 @@
  * per-frame `init_image` that "Video Input" sets. The "Normal" composite sets
  * `prev_img = blend(prev_img, video_frame, alpha)` before each frame, so alpha
  * 1 starts each frame from the source frame and lower values keep more of the
- * previous output (steadier, looser). Frame 0 has no previous output and comes
- * from the prompt alone; the source takes over from frame 1. See request_003.
+ * previous input (steadier, looser). The composite runs only once `prev_img`
+ * exists, and in Video Input mode nothing sets it but the starting
+ * `init_image`: without one every frame is plain text-to-image and the source
+ * is ignored. So the render also gets an init (any picture of exactly width x
+ * height; deforumBlankFrameUrl), and `strength_schedule` then sets how much of
+ * each source frame survives. See request_003.
  */
 
 import { DEFORUM_MAX_FRAMES } from '../config/deforum.config.js';
@@ -24,6 +28,9 @@ export const DEFORUM_VIDEO_MAX_PIXELS = 1024 * 1024;
 export const DEFORUM_VIDEO_MIN_PIXELS = 512 * 512;
 
 const SIZE_STEP = 64;
+
+/** deforum-studio's width and height when none is set. */
+const DEFORUM_DEFAULT_SIDE = 768;
 
 /** Each frame starts from the source frame. */
 const DEFAULT_VIDEO_ALPHA = '0:(1)';
@@ -153,5 +160,17 @@ export function deforumVideoInputSettings(
     // The first frame's init is loaded at the source's size, not width x
     // height, and the composite's blend then fails ("images do not match").
     hybrid_use_first_frame_as_init_image: false,
+    // Color coherence matches every frame to a sample taken from the starting
+    // init image, which here is plain grey. Each frame already takes its
+    // colors from its source frame.
+    color_coherence: 'None',
+  };
+}
+
+/** The size Deforum renders `settings` at, which the init image must match. */
+export function deforumFrameSize(settings: Readonly<Record<string, unknown>>): { width: number; height: number } {
+  return {
+    width: positive(settings.width) ?? DEFORUM_DEFAULT_SIDE,
+    height: positive(settings.height) ?? DEFORUM_DEFAULT_SIDE,
   };
 }

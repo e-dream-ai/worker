@@ -3,6 +3,7 @@ import { DEFORUM_MAX_FRAMES } from '../config/deforum.config.js';
 import {
   DEFORUM_VIDEO_MAX_PIXELS,
   DEFORUM_VIDEO_MIN_PIXELS,
+  deforumFrameSize,
   deforumVideoInputSettings,
   fitDeforumSize,
   pickDeforumVideoUrl,
@@ -86,7 +87,7 @@ describe('fitDeforumSize', () => {
 describe('deforumVideoInputSettings', () => {
   const source = { url: ORIGINAL, width: 1920, height: 1080, frames: 240, fps: 29.97 };
 
-  test('turns on Video Input with frame extraction and an invisible composite', () => {
+  test('turns on Video Input with frame extraction and the source blend', () => {
     expect(deforumVideoInputSettings(source, { prompts: { 0: 'oil paint' } })).toEqual({
       prompts: { 0: 'oil paint' },
       width: 1344,
@@ -107,6 +108,7 @@ describe('deforumVideoInputSettings', () => {
       hybrid_motion: 'None',
       hybrid_use_init_image: false,
       hybrid_use_first_frame_as_init_image: false,
+      color_coherence: 'None',
     });
   });
 
@@ -151,7 +153,23 @@ describe('deforumVideoInputSettings', () => {
   });
 
   test("the worker's Video Input keys win over anything the user sent", () => {
-    const settings = deforumVideoInputSettings(source, { animation_mode: '3D', video_init_path: 'https://x/y.mp4' });
-    expect(settings).toMatchObject({ animation_mode: 'Video Input', video_init_path: ORIGINAL });
+    const settings = deforumVideoInputSettings(source, {
+      animation_mode: '3D',
+      video_init_path: 'https://x/y.mp4',
+      color_coherence: 'LAB',
+    });
+    expect(settings).toMatchObject({
+      animation_mode: 'Video Input',
+      video_init_path: ORIGINAL,
+      color_coherence: 'None',
+    });
+  });
+});
+
+describe('deforumFrameSize', () => {
+  test('reads the render size, 768 for a missing side', () => {
+    expect(deforumFrameSize({ width: 1344, height: 768 })).toEqual({ width: 1344, height: 768 });
+    expect(deforumFrameSize({ width: '512' })).toEqual({ width: 512, height: 768 });
+    expect(deforumFrameSize({})).toEqual({ width: 768, height: 768 });
   });
 });
