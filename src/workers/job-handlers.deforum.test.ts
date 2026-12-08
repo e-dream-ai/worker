@@ -1,0 +1,119 @@
+import { beforeEach, describe, expect, test, vi } from 'vitest';
+import type { Job } from 'bullmq';
+
+const { getDreamInfo, submit, handleStatus, uploadGeneratedVideo } = vi.hoisted(() => ({
+  getDreamInfo: vi.fn(),
+  submit: vi.fn(),
+  handleStatus: vi.fn(),
+  uploadGeneratedVideo: vi.fn(),
+}));
+
+vi.mock('../shared/env.js', async (importOriginal) => {
+  const original = await importOriginal<typeof import('../shared/env.js')>();
+  return {
+    ...original,
+    default: { ...original.default, INPUT_MEDIA_ALLOWED_HOSTS: new Set(['media.infinidream.ai']) },
+  };
+});
+vi.mock('../services/video-service.client.js', () => ({
+  VideoServiceClient: class {
+    getDreamInfo = getDreamInfo;
+    uploadGeneratedVideo = uploadGeneratedVideo;
+  },
+}));
+vi.mock('../services/status-handler.service.js', () => ({
+  StatusHandlerService: class {
+    handleStatus = handleStatus;
+  },
+}));
+vi.mock('../services/runpod-job.service.js', () => ({ submitOrResumeRunpodJob: submit }));
+
+const { handleDeforumVideoJob } = await import('./job-handlers.js');
+
+const SOURCE_UUID = '0b6f3c2e-8d1a-4c5b-9e7f-1a2b3c4d5e6f';
+
+const makeJob = (data: Record<string, unknown>) =>
+  ({ id: 'job-1', data, log: vi.fn(), updateData: vi.fn() }) as unknown as Job;
+
+const sentSettings = () => submit.mock.calls[0][2].input.settings;
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  submit.mockResolvedValue('runpod-1');
+  handleStatus.mockResolvedValue({ r2_url: 'https://r2/out.mp4', render_duration: 12 });
+  getDreamInfo.mockResolvedValue({
+    uuid: SOURCE_UUID,
+    user: { uuid: 'user-1' },
+    mediaType: 'video',
+    video: 'media.infinidream.ai/user-1/source_processed.mp4',
+    original_video: 'media.infinidream.ai/user-1/source.mov',
+    processedMediaWidth: 1920,
+    processedMediaHeight: 1080,
+    processedVideoFrames: 240,
+    processedVideoFPS: 24,
+  });
+});
+
+describe('handleDeforumVideoJob video input', () => {
+  test('renders over the original upload of the source dream', async () => {
+    await handleDeforumVideoJob(
+      makeJob({ dream_uuid: 'out-dream', source_dream_uuid: SOURCE_UUID, prompts: { 0: 'oil paint' } })
+    );
+
+    expect(getDreamInfo).toHaveBeenCalledWith(SOURCE_UUID);
+    expect(sentSettings()).toMatchObject({
+      animation_mode: 'Video Input',
+      video_init_path: 'https://media.infinidream.ai/user-1/source.mov',
+      hybrid_generate_inputframes: true,
+      hybrid_composite: 'Normal',
+      hybrid_comp_alpha_schedule: '0:(0)',
+      width: 1344,
+      height: 768,
+      fps: 24,
+      max_frames: 240,
+      prompts: { 0: 'oil paint' },
+      batch_name: 'job-1',
+    });
+    expect(sentSettings()).not.toHaveProperty('source_dream_uuid');
+    expect(uploadGeneratedVideo).toHaveBeenCalledWith('out-dream', 'https://r2/out.mp4', 12, expect.anything());
+  });
+
+  test('takes an https URL on an allowed host as the source', async () => {
+    const url = 'https://media.infinidream.ai/clips/a.mp4';
+    await handleDeforumVideoJob(makeJob({ source_dream_uuid: url }));
+    expect(getDreamInfo).not.toHaveBeenCalled();
+    expect(sentSettings()).toMatchObject({ animation_mode: 'Video Input', video_init_path: url });
+  });
+
+  test.each([
+    ['a URL on another host', 'https://example.com/a.mp4'],
+    ['a number', 42],
+  ])('refuses %s before any GPU time', async (_, source) => {
+    await expect(handleDeforumVideoJob(makeJob({ source_dream_uuid: source }))).rejects.toThrow(/dream UUID/);
+    expect(submit).not.toHaveBeenCalled();
+  });
+
+  test('refuses an image dream as the source', async () => {
+    getDreamInfo.mockResolvedValue({ uuid: SOURCE_UUID, user: { uuid: 'u' }, mediaType: 'image', video: 'x.webp' });
+    await expect(handleDeforumVideoJob(makeJob({ source_dream_uuid: SOURCE_UUID }))).rejects.toThrow(
+      /not a video dream/
+    );
+    expect(submit).not.toHaveBeenCalled();
+  });
+
+  test('refuses a dream that has no video yet', async () => {
+    getDreamInfo.mockResolvedValue({ uuid: SOURCE_UUID, user: { uuid: 'u' }, mediaType: 'video' });
+    await expect(handleDeforumVideoJob(makeJob({ source_dream_uuid: SOURCE_UUID }))).rejects.toThrow(/no video yet/);
+  });
+
+  test('without a source the render is unchanged', async () => {
+    await handleDeforumVideoJob(makeJob({ animation_mode: '3D', max_frames: 60, prompts: { 0: 'a forest' } }));
+    expect(getDreamInfo).not.toHaveBeenCalled();
+    expect(sentSettings()).toEqual({
+      animation_mode: '3D',
+      max_frames: 60,
+      prompts: { 0: 'a forest' },
+      batch_name: 'job-1',
+    });
+  });
+});

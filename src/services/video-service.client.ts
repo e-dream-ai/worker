@@ -20,6 +20,8 @@ interface DreamInfo {
   original_video?: string | null;
   processedMediaWidth?: number | null;
   processedMediaHeight?: number | null;
+  processedVideoFrames?: number | null;
+  processedVideoFPS?: number | null;
 }
 
 export interface GeneratedImageUploadOptions {
