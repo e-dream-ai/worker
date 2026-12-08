@@ -1,13 +1,15 @@
 /**
- * Deforum "Video Input": the frames of a source video become the init image of
- * each rendered frame, and the prompts restyle them.
+ * Deforum "Video Input": each rendered frame starts from the source video's
+ * frame, and the prompts restyle it.
  *
- * deforum-studio extracts those frames only inside its hybrid-video step, which
- * runs only when `hybrid_composite` or `hybrid_motion` is on. So plain
- * `animation_mode: "Video Input"` renders from an empty frame folder. We turn
- * on the "Normal" composite at alpha 0: the frames get extracted, and the
- * composite itself is `blend(prev, video, 0)`, which leaves every frame as it
- * was. Checked against deforum-studio's own extraction code, request_003.
+ * In deforum-studio the source only reaches a render through the hybrid-video
+ * step: it extracts the frames only when `hybrid_composite` or `hybrid_motion`
+ * is on, and `generate()` renders every frame from `prev_img`, never from the
+ * per-frame `init_image` that "Video Input" sets. The "Normal" composite sets
+ * `prev_img = blend(prev_img, video_frame, alpha)` before each frame, so alpha
+ * 1 starts each frame from the source frame and lower values keep more of the
+ * previous output (steadier, looser). Frame 0 has no previous output and comes
+ * from the prompt alone; the source takes over from frame 1. See request_003.
  */
 
 import { DEFORUM_MAX_FRAMES } from '../config/deforum.config.js';
@@ -22,6 +24,9 @@ export const DEFORUM_VIDEO_MAX_PIXELS = 1024 * 1024;
 export const DEFORUM_VIDEO_MIN_PIXELS = 512 * 512;
 
 const SIZE_STEP = 64;
+
+/** Each frame starts from the source frame. */
+const DEFAULT_VIDEO_ALPHA = '0:(1)';
 const MAX_FPS = 240;
 
 export interface DeforumVideoSource {
@@ -141,10 +146,12 @@ export function deforumVideoInputSettings(
     extract_nth_frame: 1,
     extract_from_frame: 0,
     hybrid_composite: 'Normal',
-    hybrid_comp_alpha_schedule: '0:(0)',
+    hybrid_comp_alpha_schedule: settings.hybrid_comp_alpha_schedule ?? DEFAULT_VIDEO_ALPHA,
     hybrid_comp_mask_type: 'None',
     hybrid_motion: 'None',
     hybrid_use_init_image: false,
-    hybrid_use_first_frame_as_init_image: true,
+    // The first frame's init is loaded at the source's size, not width x
+    // height, and the composite's blend then fails ("images do not match").
+    hybrid_use_first_frame_as_init_image: false,
   };
 }

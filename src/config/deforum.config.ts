@@ -130,6 +130,7 @@ const SCHEDULE_KEYS = [
   'threshold_schedule',
   'cadence_flow_factor_schedule',
   'redo_flow_factor_schedule',
+  'hybrid_comp_alpha_schedule',
 ] as const;
 
 const BOOLEAN_KEYS = [
