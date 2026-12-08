@@ -1,4 +1,5 @@
 import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import env from './env.js';
 
 const R2_REQUEST_TIMEOUT_MS = 30_000;
@@ -62,6 +63,13 @@ export async function putR2Object({
     }),
     { abortSignal: AbortSignal.timeout(R2_REQUEST_TIMEOUT_MS) }
   );
+}
+
+/** A GET URL for `key` that works without credentials until R2_PRESIGNED_EXPIRY runs out. */
+export async function presignR2Object(key: string): Promise<string> {
+  return getSignedUrl(getR2Client(), new GetObjectCommand({ Bucket: env.R2_BUCKET_NAME, Key: key }), {
+    expiresIn: parseInt(env.R2_PRESIGNED_EXPIRY, 10),
+  });
 }
 
 export async function deleteR2Object(key: string): Promise<void> {
