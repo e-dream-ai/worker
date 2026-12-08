@@ -46,7 +46,7 @@ beforeEach(() => {
     user: { uuid: 'user-1' },
     mediaType: 'video',
     video: 'media.infinidream.ai/user-1/source_processed.mp4',
-    original_video: 'media.infinidream.ai/user-1/source.mov',
+    original_video: 'media.infinidream.ai/user-1/source.mov?sig=abc',
     processedMediaWidth: 1920,
     processedMediaHeight: 1080,
     processedVideoFrames: 240,
@@ -63,7 +63,7 @@ describe('handleDeforumVideoJob video input', () => {
     expect(getDreamInfo).toHaveBeenCalledWith(SOURCE_UUID);
     expect(sentSettings()).toMatchObject({
       animation_mode: 'Video Input',
-      video_init_path: 'https://media.infinidream.ai/user-1/source.mov',
+      video_init_path: 'https://media.infinidream.ai/user-1/source.mov?sig=abc#.mov',
       hybrid_generate_inputframes: true,
       hybrid_composite: 'Normal',
       hybrid_comp_alpha_schedule: '0:(0)',

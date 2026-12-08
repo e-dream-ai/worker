@@ -6,6 +6,7 @@ import {
   deforumVideoInputSettings,
   fitDeforumSize,
   pickDeforumVideoUrl,
+  withTypeAtEnd,
 } from './deforum-video-input.js';
 
 const ORIGINAL = 'https://media.infinidream.ai/user/dream/dream.mov';
@@ -28,6 +29,27 @@ describe('pickDeforumVideoUrl', () => {
     expect(pickDeforumVideoUrl(null, PROCESSED)).toBe(PROCESSED);
     expect(pickDeforumVideoUrl(undefined, undefined)).toBeUndefined();
   });
+});
+
+describe('withTypeAtEnd', () => {
+  test('ends a signed URL with its type, keeping the signature', () => {
+    expect(withTypeAtEnd('https://media.infinidream.ai/u/d/d_processed.mp4?sig=abc123')).toBe(
+      'https://media.infinidream.ai/u/d/d_processed.mp4?sig=abc123#.mp4'
+    );
+  });
+
+  test('replaces an earlier fragment', () => {
+    expect(withTypeAtEnd('https://media.infinidream.ai/u/d/d.mov?sig=1#t=3')).toBe(
+      'https://media.infinidream.ai/u/d/d.mov?sig=1#.mov'
+    );
+  });
+
+  test.each(['https://media.infinidream.ai/u/d/d.mp4', 'https://media.infinidream.ai/u/d/d.mkv?sig=1', 'not a url'])(
+    'leaves %s alone',
+    (url) => {
+      expect(withTypeAtEnd(url)).toBe(url);
+    }
+  );
 });
 
 describe('fitDeforumSize', () => {
@@ -116,6 +138,11 @@ describe('deforumVideoInputSettings', () => {
     expect(settings).not.toHaveProperty('width');
     expect(settings).not.toHaveProperty('fps');
     expect(settings.max_frames).toBe(DEFORUM_MAX_FRAMES);
+  });
+
+  test('a signed source URL ends with its type', () => {
+    const settings = deforumVideoInputSettings({ ...source, url: `${ORIGINAL}?sig=abc` }, {});
+    expect(settings.video_init_path).toBe(`${ORIGINAL}?sig=abc#.mov`);
   });
 
   test("the worker's Video Input keys win over anything the user sent", () => {
