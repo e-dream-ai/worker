@@ -102,17 +102,22 @@ describe('deforumVideoInputSettings', () => {
       extract_nth_frame: 1,
       extract_from_frame: 0,
       hybrid_composite: 'Normal',
-      hybrid_comp_alpha_schedule: '0:(0)',
+      hybrid_comp_alpha_schedule: '0:(1)',
       hybrid_comp_mask_type: 'None',
       hybrid_motion: 'None',
       hybrid_use_init_image: false,
-      hybrid_use_first_frame_as_init_image: true,
+      hybrid_use_first_frame_as_init_image: false,
     });
   });
 
   test('reads numbers the API sends as strings', () => {
     const settings = deforumVideoInputSettings({ ...source, fps: '23.976', frames: '96' }, {});
     expect(settings).toMatchObject({ fps: 24, max_frames: 96 });
+  });
+
+  test("keeps the user's blend schedule", () => {
+    const settings = deforumVideoInputSettings(source, { hybrid_comp_alpha_schedule: '0:(0.6)' });
+    expect(settings.hybrid_comp_alpha_schedule).toBe('0:(0.6)');
   });
 
   test("keeps the user's size and fps", () => {
