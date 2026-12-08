@@ -13,6 +13,7 @@ import { MEDIA_INPUT_DESCRIPTION, isUuid, parseAllowedUrl } from '../utils/media
 import { fetchBounded } from '../utils/bounded-fetch.js';
 import { IMAGE_FETCH_LIMITS } from '../config/image.config.js';
 import { DEFORUM_MAX_FRAMES, DEFORUM_SETTINGS } from '../config/deforum.config.js';
+import { DeforumVideoSource, deforumVideoInputSettings, pickDeforumVideoUrl } from '../utils/deforum-video-input.js';
 import { DISCO_SETTINGS } from '../config/disco.config.js';
 import { SettingsSchema, listKeys, parseSettings } from '../utils/settings-parser.js';
 import env from '../shared/env.js';
@@ -362,7 +363,7 @@ export async function handleHunyuanVideoJob(job: Job): Promise<any> {
 }
 
 export async function handleDeforumVideoJob(job: Job): Promise<any> {
-  const { dream_uuid, auto_upload = true, ...promptData } = job.data;
+  const { dream_uuid, auto_upload = true, source_dream_uuid, ...promptData } = job.data;
 
   const maxFrames = Number(promptData.max_frames);
   if (maxFrames > DEFORUM_MAX_FRAMES) {
@@ -377,12 +378,16 @@ export async function handleDeforumVideoJob(job: Job): Promise<any> {
     (isFrameKey(key) ? numberedPrompts : options)[key] = value;
   }
 
-  const settings = await parseJobSettings(
+  const userSettings = await parseJobSettings(
     job,
     { ...options, prompts: options.prompts ?? numberedPrompts },
     DEFORUM_SETTINGS,
     'Deforum'
   );
+  const settings =
+    source_dream_uuid === undefined || source_dream_uuid === null || source_dream_uuid === ''
+      ? userSettings
+      : deforumVideoInputSettings(await resolveDeforumVideoSource(source_dream_uuid), userSettings);
 
   const runpodId = await submitOrResumeRunpodJob(
     job,
@@ -636,6 +641,52 @@ export async function handleWanI2VJob(job: Job): Promise<any> {
   }
 
   return result;
+}
+
+async function resolveDeforumVideoSource(input: unknown): Promise<DeforumVideoSource> {
+  if (typeof input !== 'string') {
+    throw new UnrecoverableError(`source_dream_uuid must be ${MEDIA_INPUT_DESCRIPTION}`);
+  }
+  if (!isUuid(input)) {
+    return { url: requireAllowedUrl(input, 'Video') };
+  }
+
+  let dream;
+  try {
+    dream = await videoServiceClient.getDreamInfo(input);
+  } catch (error: any) {
+    if (error.response?.status === 404) {
+      throw new UnrecoverableError(`Dream ${input} not found`);
+    }
+    throw new Error(`Failed to resolve video from dream UUID ${input}: ${error.message || error}`);
+  }
+
+  if (dream.mediaType && dream.mediaType !== 'video') {
+    throw new UnrecoverableError(`Dream ${input} is not a video dream (mediaType: ${dream.mediaType})`);
+  }
+
+  // The original upload, not the processed 1080p copy (Scott, request_003). The
+  // backend returns `original_video` only to the owner or an admin; the worker's
+  // key is an admin's.
+  const url = pickDeforumVideoUrl(absoluteMediaUrl(dream.original_video), absoluteMediaUrl(dream.video));
+  if (!url) {
+    throw new UnrecoverableError(`Dream ${input} has no video yet`);
+  }
+
+  return {
+    url,
+    width: dream.processedMediaWidth,
+    height: dream.processedMediaHeight,
+    frames: dream.processedVideoFrames,
+    fps: dream.processedVideoFPS,
+  };
+}
+
+function absoluteMediaUrl(url?: string | null): string | undefined {
+  if (!url) {
+    return undefined;
+  }
+  return url.startsWith('http://') || url.startsWith('https://') ? url : `https://${url}`;
 }
 
 async function resolveUrlFromDreamUuid(dreamUuid: string, expectedMediaType?: string): Promise<string> {

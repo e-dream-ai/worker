@@ -20,6 +20,9 @@ interface DreamInfo {
   original_video?: string | null;
   processedMediaWidth?: number | null;
   processedMediaHeight?: number | null;
+  processedVideoFrames?: number | null;
+  /** A decimal column: the API sends it as a string, "24". */
+  processedVideoFPS?: number | string | null;
 }
 
 export interface GeneratedImageUploadOptions {
