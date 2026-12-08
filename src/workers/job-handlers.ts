@@ -9,7 +9,8 @@ import {
   sameSize,
   withGeometry,
 } from '../utils/image-geometry.js';
-import { MEDIA_INPUT_DESCRIPTION, isUuid, parseAllowedUrl } from '../utils/media-input.js';
+import { MEDIA_INPUT_DESCRIPTION, absoluteMediaUrl, isUuid, parseAllowedUrl } from '../utils/media-input.js';
+import { httpStatusOf, messageOf } from '../utils/errors.js';
 import { fetchBounded } from '../utils/bounded-fetch.js';
 import { IMAGE_FETCH_LIMITS } from '../config/image.config.js';
 import { DEFORUM_MAX_FRAMES, DEFORUM_SETTINGS } from '../config/deforum.config.js';
@@ -17,6 +18,8 @@ import {
   DeforumVideoSource,
   deforumFrameSize,
   deforumVideoInputSettings,
+  deforumVideoSource,
+  isDeforumReadableVideo,
   pickDeforumVideoUrl,
 } from '../utils/deforum-video-input.js';
 import { deforumBlankFrameUrl } from '../services/deforum-blank-frame.service.js';
@@ -390,15 +393,15 @@ export async function handleDeforumVideoJob(job: Job): Promise<any> {
     DEFORUM_SETTINGS,
     'Deforum'
   );
-  const settings =
-    source_dream_uuid === undefined || source_dream_uuid === null || source_dream_uuid === ''
-      ? userSettings
-      : await deforumVideoInput(source_dream_uuid, userSettings);
+  const hasSource = source_dream_uuid !== undefined && source_dream_uuid !== null && source_dream_uuid !== '';
 
   const runpodId = await submitOrResumeRunpodJob(
     job,
     endpoints.deforum,
-    { input: { settings: { ...settings, batch_name: String(job.id) } } },
+    async () => {
+      const settings = hasSource ? await deforumVideoInput(source_dream_uuid, userSettings) : userSettings;
+      return { input: { settings: { ...settings, batch_name: String(job.id) } } };
+    },
     30000
   );
   const result = await statusHandler.handleStatus(endpoints.deforum, runpodId, job);
@@ -663,24 +666,25 @@ async function resolveDeforumVideoSource(input: unknown): Promise<DeforumVideoSo
     throw new UnrecoverableError(`source_dream_uuid must be ${MEDIA_INPUT_DESCRIPTION}`);
   }
   if (!isUuid(input)) {
-    return { url: requireAllowedUrl(input, 'Video') };
+    const url = requireAllowedUrl(input, 'Video');
+    if (!isDeforumReadableVideo(url)) {
+      throw new UnrecoverableError(`Video input "${describeInput(input)}" is not a video type Deforum can read`);
+    }
+    return deforumVideoSource({ url });
   }
 
-  let dream;
-  try {
-    dream = await videoServiceClient.getDreamInfo(input);
-  } catch (error: any) {
-    if (error.response?.status === 404) {
+  const dream = await videoServiceClient.getDreamInfo(input).catch((error: unknown) => {
+    if (httpStatusOf(error) === 404) {
       throw new UnrecoverableError(`Dream ${input} not found`);
     }
-    throw new Error(`Failed to resolve video from dream UUID ${input}: ${error.message || error}`);
-  }
+    throw new Error(`Failed to resolve video from dream UUID ${input}: ${messageOf(error)}`);
+  });
 
   if (dream.mediaType && dream.mediaType !== 'video') {
     throw new UnrecoverableError(`Dream ${input} is not a video dream (mediaType: ${dream.mediaType})`);
   }
 
-  // The original upload, not the processed 1080p copy (Scott, request_003). The
+  // The original upload, not the processed 1080p copy (Scott). The
   // backend returns `original_video` only to the owner or an admin; the worker's
   // key is an admin's.
   const url = pickDeforumVideoUrl(absoluteMediaUrl(dream.original_video), absoluteMediaUrl(dream.video));
@@ -688,20 +692,13 @@ async function resolveDeforumVideoSource(input: unknown): Promise<DeforumVideoSo
     throw new UnrecoverableError(`Dream ${input} has no video yet`);
   }
 
-  return {
+  return deforumVideoSource({
     url,
     width: dream.processedMediaWidth,
     height: dream.processedMediaHeight,
     frames: dream.processedVideoFrames,
     fps: dream.processedVideoFPS,
-  };
-}
-
-function absoluteMediaUrl(url?: string | null): string | undefined {
-  if (!url) {
-    return undefined;
-  }
-  return url.startsWith('http://') || url.startsWith('https://') ? url : `https://${url}`;
+  });
 }
 
 async function resolveUrlFromDreamUuid(dreamUuid: string, expectedMediaType?: string): Promise<string> {
@@ -712,17 +709,13 @@ async function resolveUrlFromDreamUuid(dreamUuid: string, expectedMediaType?: st
       throw new Error(`Dream ${dreamUuid} is not a ${expectedMediaType} dream (mediaType: ${dream.mediaType})`);
     }
 
-    const imageUrl = dream.video || dream.original_video;
+    const url = absoluteMediaUrl(dream.video || dream.original_video);
 
-    if (!imageUrl) {
+    if (!url) {
       throw new Error(`Dream ${dreamUuid} does not have a URL (video or original_video)`);
     }
 
-    if (!imageUrl.startsWith('http://') && !imageUrl.startsWith('https://')) {
-      return `https://${imageUrl}`;
-    }
-
-    return imageUrl;
+    return url;
   } catch (error: any) {
     if (error.response?.status === 404) {
       throw new Error(`Dream ${dreamUuid} not found`);
@@ -756,15 +749,13 @@ async function resolveImageFromDreamUuid(
      * costs 34.7dB for nothing. The backend only returns `original_video` to
      * the dream's owner or an admin, and the worker's key is an admin's.
      */
-    const imageUrl =
-      rendition === 'original' ? dream.original_video || dream.video : dream.video || dream.original_video;
+    const absoluteUrl = absoluteMediaUrl(
+      rendition === 'original' ? dream.original_video || dream.video : dream.video || dream.original_video
+    );
 
-    if (!imageUrl) {
+    if (!absoluteUrl) {
       throw new Error(`Dream ${dreamUuid} does not have an image URL (video or original_video)`);
     }
-
-    const absoluteUrl =
-      imageUrl.startsWith('http://') || imageUrl.startsWith('https://') ? imageUrl : `https://${imageUrl}`;
 
     const { processedMediaWidth: width, processedMediaHeight: height } = dream;
 

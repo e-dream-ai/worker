@@ -1,7 +1,9 @@
 import sharp from 'sharp';
 import { presignR2Object, putR2Object } from '../shared/r2.js';
+import { RUNPOD_JOB_TTL_MS } from './runpod-job.service.js';
 
 const GREY = { r: 128, g: 128, b: 128 };
+const URL_LIFETIME_SECONDS = RUNPOD_JOB_TTL_MS / 1000;
 
 /**
  * A plain grey PNG of `width` x `height` in R2, as a signed URL Deforum can
@@ -15,5 +17,5 @@ export async function deforumBlankFrameUrl({ width, height }: { width: number; h
     .png()
     .toBuffer();
   await putR2Object({ key, body, contentType: 'image/png' });
-  return presignR2Object(key);
+  return presignR2Object(key, URL_LIFETIME_SECONDS);
 }

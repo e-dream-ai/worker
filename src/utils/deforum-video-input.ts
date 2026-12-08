@@ -13,10 +13,12 @@
  * `init_image`: without one every frame is plain text-to-image and the source
  * is ignored. So the render also gets an init (any picture of exactly width x
  * height; deforumBlankFrameUrl), and `strength_schedule` then sets how much of
- * each source frame survives. See request_003.
+ * each source frame survives.
  */
 
-import { DEFORUM_MAX_FRAMES } from '../config/deforum.config.js';
+import { z } from 'zod';
+import { DEFORUM_MAX_DIMENSION, DEFORUM_MAX_FRAMES } from '../config/deforum.config.js';
+import { positiveNumber } from './settings-parser.js';
 
 /** File types deforum-studio's frame extraction accepts (`is_vid_path_valid`). */
 const READABLE_EXTENSIONS: ReadonlySet<string> = new Set(['mp4', 'mov', 'm4v', 'avi', 'webm', 'mpeg', 'mpg']);
@@ -36,19 +38,21 @@ const DEFORUM_DEFAULT_SIDE = 768;
 const DEFAULT_VIDEO_ALPHA = '0:(1)';
 const MAX_FPS = 240;
 
-export interface DeforumVideoSource {
-  readonly url: string;
-  readonly width?: number | string | null;
-  readonly height?: number | string | null;
-  readonly frames?: number | string | null;
-  readonly fps?: number | string | null;
-}
+const measure = positiveNumber.optional().catch(undefined);
+const VIDEO_SOURCE = z.object({ url: z.string(), width: measure, height: measure, frames: measure, fps: measure });
+
+export type DeforumVideoSource = z.infer<typeof VIDEO_SOURCE>;
+
+export const deforumVideoSource = (source: z.input<typeof VIDEO_SOURCE>): DeforumVideoSource =>
+  VIDEO_SOURCE.parse(source);
 
 const extensionOf = (url: string): string => {
   const path = URL.canParse(url) ? new URL(url).pathname : url;
   const dot = path.lastIndexOf('.');
   return dot === -1 ? '' : path.slice(dot + 1).toLowerCase();
 };
+
+export const isDeforumReadableVideo = (url: string): boolean => READABLE_EXTENSIONS.has(extensionOf(url));
 
 /**
  * Deforum reads a video's type from the end of its path string, and the
@@ -76,7 +80,7 @@ export function withTypeAtEnd(url: string): string {
  * clip.
  */
 export function pickDeforumVideoUrl(original?: string | null, processed?: string | null): string | undefined {
-  if (original && READABLE_EXTENSIONS.has(extensionOf(original))) {
+  if (original && isDeforumReadableVideo(original)) {
     return original;
   }
   return processed || undefined;
@@ -94,19 +98,16 @@ export function fitDeforumSize(
 ): { width: number; height: number } {
   const area = width * height;
   const scale = Math.min(Math.sqrt(maxPixels / area), Math.max(1, Math.sqrt(minPixels / area)));
-  const snap = (round: (n: number) => number) => (side: number) =>
-    Math.max(SIZE_STEP, round((side * scale) / SIZE_STEP) * SIZE_STEP);
-  const nearest = { width: snap(Math.round)(width), height: snap(Math.round)(height) };
-  return nearest.width * nearest.height <= maxPixels
-    ? nearest
-    : { width: snap(Math.floor)(width), height: snap(Math.floor)(height) };
+  const fit = (round: (n: number) => number) => {
+    const snap = (side: number) =>
+      Math.min(DEFORUM_MAX_DIMENSION, Math.max(SIZE_STEP, round((side * scale) / SIZE_STEP) * SIZE_STEP));
+    return { width: snap(width), height: snap(height) };
+  };
+  const nearest = fit(Math.round);
+  return nearest.width * nearest.height <= maxPixels ? nearest : fit(Math.floor);
 }
 
-/** The API sends some numbers as strings (`processedVideoFPS` is a decimal column). */
-const positive = (value: unknown): number | undefined => {
-  const number = typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
-  return typeof number === 'number' && Number.isFinite(number) && number > 0 ? number : undefined;
-};
+const numberOf = (value: unknown): number | undefined => (typeof value === 'number' ? value : undefined);
 
 /**
  * Settings for a Video Input render of `source`, on top of the user's
@@ -120,18 +121,15 @@ export function deforumVideoInputSettings(
 ): Record<string, unknown> {
   const result: Record<string, unknown> = { ...settings };
 
-  const sourceWidth = positive(source.width);
-  const sourceHeight = positive(source.height);
-  if (settings.width === undefined && settings.height === undefined && sourceWidth && sourceHeight) {
-    Object.assign(result, fitDeforumSize(sourceWidth, sourceHeight));
+  if (settings.width === undefined && settings.height === undefined && source.width && source.height) {
+    Object.assign(result, fitDeforumSize(source.width, source.height));
   }
 
-  const sourceFps = positive(source.fps);
-  if (settings.fps === undefined && sourceFps) {
-    result.fps = Math.min(MAX_FPS, Math.max(1, Math.round(sourceFps)));
+  if (settings.fps === undefined && source.fps) {
+    result.fps = Math.min(MAX_FPS, Math.max(1, Math.round(source.fps)));
   }
 
-  const requested = positive(settings.max_frames);
+  const requested = numberOf(settings.max_frames);
   if (requested) {
     // A set length: extract only what is rendered; a shorter source ends it sooner.
     result.hybrid_use_full_video = false;
@@ -141,7 +139,7 @@ export function deforumVideoInputSettings(
     // here only sizes the progress bar.
     result.hybrid_use_full_video = true;
     result.extract_to_frame = DEFORUM_MAX_FRAMES - 1;
-    result.max_frames = Math.min(positive(source.frames) ?? DEFORUM_MAX_FRAMES, DEFORUM_MAX_FRAMES);
+    result.max_frames = Math.min(source.frames ?? DEFORUM_MAX_FRAMES, DEFORUM_MAX_FRAMES);
   }
 
   return {
@@ -170,7 +168,7 @@ export function deforumVideoInputSettings(
 /** The size Deforum renders `settings` at, which the init image must match. */
 export function deforumFrameSize(settings: Readonly<Record<string, unknown>>): { width: number; height: number } {
   return {
-    width: positive(settings.width) ?? DEFORUM_DEFAULT_SIDE,
-    height: positive(settings.height) ?? DEFORUM_DEFAULT_SIDE,
+    width: numberOf(settings.width) ?? DEFORUM_DEFAULT_SIDE,
+    height: numberOf(settings.height) ?? DEFORUM_DEFAULT_SIDE,
   };
 }

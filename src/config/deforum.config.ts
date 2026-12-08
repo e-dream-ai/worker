@@ -4,7 +4,7 @@ import { forKeys, integerBetween, numberBetween, text } from '../utils/settings-
 export const DEFORUM_MAX_FRAMES = 3000;
 
 const MAX_SEED = 4294967295;
-const MAX_DIMENSION = 2048;
+export const DEFORUM_MAX_DIMENSION = 2048;
 const MAX_PROMPT_LENGTH = 10000;
 const MAX_PROMPTS = 500;
 const MAX_SCHEDULE_LENGTH = 4000;
@@ -152,8 +152,8 @@ export const DEFORUM_SETTINGS = z
     ...forKeys(SCHEDULE_KEYS, schedule),
     ...forKeys(BOOLEAN_KEYS, z.boolean()),
     prompts,
-    width: integerBetween(64, MAX_DIMENSION),
-    height: integerBetween(64, MAX_DIMENSION),
+    width: integerBetween(64, DEFORUM_MAX_DIMENSION),
+    height: integerBetween(64, DEFORUM_MAX_DIMENSION),
     seed: integerBetween(-1, MAX_SEED),
     steps: integerBetween(1, 200),
     max_frames: integerBetween(1, DEFORUM_MAX_FRAMES),
@@ -167,8 +167,8 @@ export const DEFORUM_SETTINGS = z
     border: z.enum(['replicate', 'wrap']),
     seed_behavior: z.enum(['iter', 'fixed', 'random', 'ladder', 'alternate', 'schedule']),
     seed_iter_N: integerBetween(1, 1000),
-    seed_resize_from_w: integerBetween(0, MAX_DIMENSION),
-    seed_resize_from_h: integerBetween(0, MAX_DIMENSION),
+    seed_resize_from_w: integerBetween(0, DEFORUM_MAX_DIMENSION),
+    seed_resize_from_h: integerBetween(0, DEFORUM_MAX_DIMENSION),
     color_coherence: z.enum(['None', 'HSV', 'LAB', 'RGB']),
     diffusion_cadence: integerBetween(1, 50),
     diffusion_redo: integerBetween(0, 50),

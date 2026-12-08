@@ -1,6 +1,7 @@
 import type { Job } from 'bullmq';
 import pRetry, { AbortError } from 'p-retry';
 import type { ExecutionPolicy } from 'runpod-sdk';
+import { httpStatusOf, messageOf } from '../utils/errors.js';
 
 export interface RunpodJobRequest {
   readonly input: unknown;
@@ -12,7 +13,7 @@ export interface RunpodEndpoint<Payload extends RunpodJobRequest> {
   status(runpodId: string): Promise<{ readonly status?: string }>;
 }
 
-const RUNPOD_JOB_TTL_MS = 3 * 24 * 60 * 60 * 1000;
+export const RUNPOD_JOB_TTL_MS = 3 * 24 * 60 * 60 * 1000;
 
 const RUNPOD_JOB_POLICY = { ttl: RUNPOD_JOB_TTL_MS } as const satisfies ExecutionPolicy;
 
@@ -23,18 +24,6 @@ const STATUS_LOOKUP_RETRIES = 4;
 
 const isTransient = (status: number | undefined): boolean =>
   status === undefined || status >= 500 || RETRYABLE_CLIENT_HTTP_STATUSES.has(status);
-
-const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error));
-
-function httpStatusOf(error: unknown): number | undefined {
-  if (typeof error !== 'object' || error === null) return undefined;
-  if ('status' in error && typeof error.status === 'number') return error.status;
-  if ('response' in error && typeof error.response === 'object' && error.response !== null) {
-    const { response } = error;
-    return 'status' in response && typeof response.status === 'number' ? response.status : undefined;
-  }
-  return undefined;
-}
 
 export const isRunpodJobNotFound = (error: unknown): boolean => httpStatusOf(error) === 404;
 
@@ -63,7 +52,7 @@ const logToJob = (job: Job, message: string): Promise<number> => job.log(`${new 
 export async function submitOrResumeRunpodJob<Payload extends RunpodJobRequest>(
   job: Job,
   endpoint: RunpodEndpoint<Payload>,
-  payload: NoInfer<Payload>,
+  payload: NoInfer<Payload> | (() => Promise<NoInfer<Payload>>),
   timeoutMs?: number
 ): Promise<string> {
   const previousId: unknown = job.data?.runpod_id;
@@ -78,7 +67,8 @@ export async function submitOrResumeRunpodJob<Payload extends RunpodJobRequest>(
     await logToJob(job, `RunPod job ${previousId} ${reason}, submitting a new one`);
   }
 
-  const { id } = await endpoint.run({ ...payload, policy: RUNPOD_JOB_POLICY }, timeoutMs);
+  const request = typeof payload === 'function' ? await payload() : payload;
+  const { id } = await endpoint.run({ ...request, policy: RUNPOD_JOB_POLICY }, timeoutMs);
   await job.updateData({ ...job.data, runpod_id: id });
   return id;
 }

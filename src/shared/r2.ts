@@ -65,10 +65,10 @@ export async function putR2Object({
   );
 }
 
-/** A GET URL for `key` that works without credentials until R2_PRESIGNED_EXPIRY runs out. */
-export async function presignR2Object(key: string): Promise<string> {
+/** A GET URL for `key` that works without credentials until it expires (R2_PRESIGNED_EXPIRY by default). */
+export async function presignR2Object(key: string, expiresInSeconds = env.R2_PRESIGNED_EXPIRY): Promise<string> {
   return getSignedUrl(getR2Client(), new GetObjectCommand({ Bucket: env.R2_BUCKET_NAME, Key: key }), {
-    expiresIn: parseInt(env.R2_PRESIGNED_EXPIRY, 10),
+    expiresIn: expiresInSeconds,
   });
 }
 

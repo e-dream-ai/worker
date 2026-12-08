@@ -5,6 +5,7 @@ import {
   DEFORUM_VIDEO_MIN_PIXELS,
   deforumFrameSize,
   deforumVideoInputSettings,
+  deforumVideoSource,
   fitDeforumSize,
   pickDeforumVideoUrl,
   withTypeAtEnd,
@@ -113,7 +114,7 @@ describe('deforumVideoInputSettings', () => {
   });
 
   test('reads numbers the API sends as strings', () => {
-    const settings = deforumVideoInputSettings({ ...source, fps: '23.976', frames: '96' }, {});
+    const settings = deforumVideoInputSettings(deforumVideoSource({ ...source, fps: '23.976', frames: '96' }), {});
     expect(settings).toMatchObject({ fps: 24, max_frames: 96 });
   });
 
@@ -169,7 +170,7 @@ describe('deforumVideoInputSettings', () => {
 describe('deforumFrameSize', () => {
   test('reads the render size, 768 for a missing side', () => {
     expect(deforumFrameSize({ width: 1344, height: 768 })).toEqual({ width: 1344, height: 768 });
-    expect(deforumFrameSize({ width: '512' })).toEqual({ width: 512, height: 768 });
+    expect(deforumFrameSize({ width: 512 })).toEqual({ width: 512, height: 768 });
     expect(deforumFrameSize({})).toEqual({ width: 768, height: 768 });
   });
 });

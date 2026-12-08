@@ -1,9 +1,10 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import type { Job } from 'bullmq';
 
-const { getDreamInfo, submit, handleStatus, uploadGeneratedVideo, blankFrameUrl } = vi.hoisted(() => ({
+const { getDreamInfo, submit, run, handleStatus, uploadGeneratedVideo, blankFrameUrl } = vi.hoisted(() => ({
   getDreamInfo: vi.fn(),
   submit: vi.fn(),
+  run: vi.fn(),
   handleStatus: vi.fn(),
   uploadGeneratedVideo: vi.fn(),
   blankFrameUrl: vi.fn(),
@@ -37,11 +38,14 @@ const SOURCE_UUID = '0b6f3c2e-8d1a-4c5b-9e7f-1a2b3c4d5e6f';
 const makeJob = (data: Record<string, unknown>) =>
   ({ id: 'job-1', data, log: vi.fn(), updateData: vi.fn() }) as unknown as Job;
 
-const sentSettings = () => submit.mock.calls[0][2].input.settings;
+const sentSettings = () => run.mock.calls[0][0].input.settings;
 
 beforeEach(() => {
   vi.clearAllMocks();
-  submit.mockResolvedValue('runpod-1');
+  submit.mockImplementation(async (_job: unknown, _endpoint: unknown, payload: () => Promise<unknown>) => {
+    run(await payload());
+    return 'runpod-1';
+  });
   blankFrameUrl.mockImplementation(
     async ({ width, height }: { width: number; height: number }) => `https://r2/blank-${width}x${height}.png?sig=1`
   );
@@ -105,7 +109,7 @@ describe('handleDeforumVideoJob video input', () => {
     ['a number', 42],
   ])('refuses %s before any GPU time', async (_, source) => {
     await expect(handleDeforumVideoJob(makeJob({ source_dream_uuid: source }))).rejects.toThrow(/dream UUID/);
-    expect(submit).not.toHaveBeenCalled();
+    expect(run).not.toHaveBeenCalled();
   });
 
   test('refuses an image dream as the source', async () => {
@@ -113,7 +117,7 @@ describe('handleDeforumVideoJob video input', () => {
     await expect(handleDeforumVideoJob(makeJob({ source_dream_uuid: SOURCE_UUID }))).rejects.toThrow(
       /not a video dream/
     );
-    expect(submit).not.toHaveBeenCalled();
+    expect(run).not.toHaveBeenCalled();
   });
 
   test('refuses a dream that has no video yet', async () => {

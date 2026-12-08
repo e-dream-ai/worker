@@ -6,6 +6,13 @@ export function isUuid(value: string): boolean {
   return UUID_PATTERN.test(value);
 }
 
+export function absoluteMediaUrl(url?: string | null): string | undefined {
+  if (!url) {
+    return undefined;
+  }
+  return url.startsWith('http://') || url.startsWith('https://') ? url : `https://${url}`;
+}
+
 export function parseHostList(input: string): ReadonlySet<string> {
   const hosts = input
     .split(',')
