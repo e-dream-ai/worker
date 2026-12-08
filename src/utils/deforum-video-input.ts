@@ -39,6 +39,26 @@ const extensionOf = (url: string): string => {
 };
 
 /**
+ * Deforum reads a video's type from the end of its path string, and the
+ * container names its downloaded copy the same way, so a signed URL
+ * (`.../dream.mp4?sig=...`) looks like type `mp4?sig=...` and is refused. A
+ * `#.mp4` fragment puts the type back at the end; fragments are never sent to
+ * the server, so the signature still holds.
+ */
+export function withTypeAtEnd(url: string): string {
+  if (!URL.canParse(url)) {
+    return url;
+  }
+  const parsed = new URL(url);
+  const extension = extensionOf(url);
+  if (!parsed.search || !READABLE_EXTENSIONS.has(extension)) {
+    return url;
+  }
+  parsed.hash = `.${extension}`;
+  return parsed.href;
+}
+
+/**
  * The original upload when Deforum can read its file type, else the processed
  * mp4. Processing keeps the frame rate and frame count, so both are the same
  * clip.
@@ -115,7 +135,7 @@ export function deforumVideoInputSettings(
   return {
     ...result,
     animation_mode: 'Video Input',
-    video_init_path: source.url,
+    video_init_path: withTypeAtEnd(source.url),
     hybrid_generate_inputframes: true,
     overwrite_extracted_frames: true,
     extract_nth_frame: 1,
