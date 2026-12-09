@@ -13,7 +13,7 @@ import { MEDIA_INPUT_DESCRIPTION, absoluteMediaUrl, isUuid, parseAllowedUrl } fr
 import { httpStatusOf, messageOf } from '../utils/errors.js';
 import { fetchBounded } from '../utils/bounded-fetch.js';
 import { IMAGE_FETCH_LIMITS } from '../config/image.config.js';
-import { DEFORUM_MAX_FRAMES, DEFORUM_SETTINGS } from '../config/deforum.config.js';
+import { DEFORUM_MAX_FRAMES, DEFORUM_SETTINGS, DEFORUM_VIDEO_SETTINGS } from '../config/deforum.config.js';
 import {
   DeforumVideoSource,
   deforumFrameSize,
@@ -387,13 +387,13 @@ export async function handleDeforumVideoJob(job: Job): Promise<any> {
     (isFrameKey(key) ? numberedPrompts : options)[key] = value;
   }
 
+  const hasSource = source_dream_uuid !== undefined && source_dream_uuid !== null && source_dream_uuid !== '';
   const userSettings = await parseJobSettings(
     job,
     { ...options, prompts: options.prompts ?? numberedPrompts },
-    DEFORUM_SETTINGS,
+    hasSource ? DEFORUM_VIDEO_SETTINGS : DEFORUM_SETTINGS,
     'Deforum'
   );
-  const hasSource = source_dream_uuid !== undefined && source_dream_uuid !== null && source_dream_uuid !== '';
 
   const runpodId = await submitOrResumeRunpodJob(
     job,
