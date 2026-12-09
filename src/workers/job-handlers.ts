@@ -53,6 +53,9 @@ const JOB_CONTROL_KEYS: ReadonlySet<string> = new Set([
 
 const isFrameKey = (key: string): boolean => /^\d+$/.test(key);
 
+/** How much of each source frame an AnimateDiff render over a video redraws. */
+const ANIMATEDIFF_VIDEO_DENOISE = 0.6;
+
 async function parseJobSettings(
   job: Job,
   input: Readonly<Record<string, unknown>>,
@@ -275,6 +278,8 @@ export async function handleVideoJob(job: Job): Promise<any> {
     frame_count = 64,
     frame_rate = 8,
     motion_scale = 1,
+    source_dream_uuid,
+    denoise = ANIMATEDIFF_VIDEO_DENOISE,
     dream_uuid,
     auto_upload = true,
   } = job.data;
@@ -286,11 +291,12 @@ export async function handleVideoJob(job: Job): Promise<any> {
 
   const prompt = promptsJson.substring(1, promptsJson.length - 1);
   const filenamePrefix = String(job.id);
+  const hasSource = source_dream_uuid !== undefined && source_dream_uuid !== null && source_dream_uuid !== '';
 
   const runpodId = await submitOrResumeRunpodJob(
     job,
     endpoints.animatediff,
-    {
+    async () => ({
       input: {
         workflow: createAnimatediffWorkflow({
           seed,
@@ -304,9 +310,12 @@ export async function handleVideoJob(job: Job): Promise<any> {
           frame_rate,
           motion_scale,
           filenamePrefix,
+          source: hasSource
+            ? { url: (await resolveDeforumVideoSource(source_dream_uuid)).url, denoise: Number(denoise) }
+            : undefined,
         }),
       },
-    },
+    }),
     30000
   );
   const result = await statusHandler.handleStatus(endpoints.animatediff, runpodId, job);
@@ -1257,6 +1266,7 @@ function createAnimatediffWorkflow(params: {
   frame_rate: number;
   motion_scale: number;
   filenamePrefix: string;
+  source?: { url: string; denoise: number };
 }) {
   const {
     seed,
@@ -1270,9 +1280,35 @@ function createAnimatediffWorkflow(params: {
     frame_rate,
     motion_scale,
     filenamePrefix,
+    source,
   } = params;
 
+  // With a source video the sampler starts from its frames, scaled and
+  // cropped to width x height, instead of from noise; `denoise` sets how much
+  // of each frame is redrawn. The motion module draws the frames together, 16
+  // at a time, so a detail the source does not fix holds from frame to frame.
+  const videoInput = source && {
+    '110': {
+      inputs: {
+        video: source.url,
+        force_rate: 0,
+        force_size: 'Custom',
+        custom_width: width,
+        custom_height: height,
+        frame_load_cap: frame_count,
+        skip_first_frames: 0,
+        select_every_nth: 1,
+      },
+      class_type: 'VHS_LoadVideoPath',
+    },
+    '111': {
+      inputs: { pixels: ['110', 0], vae: ['2', 0] },
+      class_type: 'VAEEncode',
+    },
+  };
+
   return {
+    ...videoInput,
     '1': {
       inputs: {
         ckpt_name: 'sd1/dreamshaper_8.safetensors',
@@ -1300,11 +1336,11 @@ function createAnimatediffWorkflow(params: {
         cfg: 5,
         sampler_name: 'dpmpp_2m_sde',
         scheduler: 'karras',
-        denoise: 1,
+        denoise: source ? source.denoise : 1,
         model: ['93', 0],
         positive: ['100', 0],
         negative: ['6', 0],
-        latent_image: ['101', 0],
+        latent_image: source ? ['111', 0] : ['101', 0],
       },
       class_type: 'KSampler',
     },
