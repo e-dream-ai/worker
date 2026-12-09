@@ -188,3 +188,14 @@ export const DEFORUM_SETTINGS = z
     frame_interpolation_slow_mo_amount: integerBetween(2, 10),
   })
   .partial();
+
+/**
+ * A render over a source video also takes Deforum's hybrid motion, which warps
+ * the previous frame along the source's optical flow. Without a source there
+ * is no flow to follow.
+ */
+export const DEFORUM_VIDEO_SETTINGS = DEFORUM_SETTINGS.extend({
+  hybrid_motion: z.enum(['None', 'Optical Flow']),
+  hybrid_flow_method: z.enum(['RAFT', 'DIS Medium', 'DIS Fine', 'Farneback']),
+  hybrid_flow_factor_schedule: schedule,
+}).partial();

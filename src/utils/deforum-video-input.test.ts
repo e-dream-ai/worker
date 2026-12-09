@@ -165,6 +165,30 @@ describe('deforumVideoInputSettings', () => {
       color_coherence: 'None',
     });
   });
+
+  test('2D carries the render forward over the source, with a still camera', () => {
+    const settings = deforumVideoInputSettings(source, {
+      animation_mode: '2D',
+      hybrid_motion: 'Optical Flow',
+      hybrid_comp_alpha_schedule: '0:(1), 1:(0.5)',
+    });
+    expect(settings).toMatchObject({
+      animation_mode: '2D',
+      zoom: '0:(1)',
+      hybrid_motion: 'Optical Flow',
+      hybrid_composite: 'Normal',
+      hybrid_comp_alpha_schedule: '0:(1), 1:(0.5)',
+      video_init_path: ORIGINAL,
+    });
+  });
+
+  test("2D keeps the user's camera", () => {
+    expect(deforumVideoInputSettings(source, { animation_mode: '2D', zoom: '0:(1.01)' }).zoom).toBe('0:(1.01)');
+  });
+
+  test('Video Input leaves the camera alone', () => {
+    expect(deforumVideoInputSettings(source, {})).not.toHaveProperty('zoom');
+  });
 });
 
 describe('deforumFrameSize', () => {
