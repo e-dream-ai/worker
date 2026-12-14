@@ -12,6 +12,7 @@ The worker consumes generation jobs that the backend puts on Redis (BullMQ) queu
 ## Checks
 
 - `npm test`: unit tests (vitest). Providers are mocked, so no API keys or Redis are needed.
+- `npm run test:coverage`: the same tests, with a report of which code they run in `coverage/index.html`.
 - `npm run typecheck`
 
 ## Developing and testing changes
