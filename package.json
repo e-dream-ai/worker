@@ -11,7 +11,7 @@
     "marketing:send": "node dist/marketing-cli.js",
     "marketing:clean": "node dist/marketing-clean.js",
     "marketing:worker": "node dist/marketing-worker.js",
-    "lint": "eslint . -c src/*.ts",
+    "lint": "eslint .",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "typecheck": "tsc -p tsconfig.test.json && tsc -p tsconfig.strict.json",

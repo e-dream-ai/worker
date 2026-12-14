@@ -13,7 +13,7 @@ permissions:
 
 concurrency:
   group: test-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 defaults:
   run:
@@ -21,7 +21,7 @@ defaults:
 
 jobs:
   test:
-    name: Type check and unit tests
+    name: Lint, type check and unit tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -33,6 +33,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - run: npm run lint
       - run: npm run typecheck
       - run: npm run test:coverage
       - name: Coverage summary
