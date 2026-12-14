@@ -14,6 +14,14 @@
  * is ignored. So the render also gets an init (any picture of exactly width x
  * height; deforumBlankFrameUrl), and `strength_schedule` then sets how much of
  * each source frame survives.
+ *
+ * Every Video Input frame is drawn afresh from its source frame, so details the
+ * source does not fix (hair, a shirt's print) change from frame to frame.
+ * `animation_mode: '2D'` keeps the same composite but starts each frame from
+ * the previous rendered frame instead (`post_gen_cls` sets `prev_img` only
+ * outside Video Input), so the render carries its own look forward: alpha then
+ * sets how much of the source frame is mixed into it, and `hybrid_motion:
+ * 'Optical Flow'` first moves the previous frame along the source's motion.
  */
 
 import { z } from 'zod';
@@ -36,6 +44,9 @@ const DEFORUM_DEFAULT_SIDE = 768;
 
 /** Each frame starts from the source frame. */
 const DEFAULT_VIDEO_ALPHA = '0:(1)';
+
+/** Deforum's 2D default zoom drifts slowly in and out; a video source sets the motion. */
+const STILL_CAMERA = '0:(1)';
 const MAX_FPS = 240;
 
 const measure = positiveNumber.optional().catch(undefined);
@@ -142,9 +153,14 @@ export function deforumVideoInputSettings(
     result.max_frames = Math.min(source.frames ?? DEFORUM_MAX_FRAMES, DEFORUM_MAX_FRAMES);
   }
 
+  const feedback = settings.animation_mode === '2D';
+  if (feedback && settings.zoom === undefined) {
+    result.zoom = STILL_CAMERA;
+  }
+
   return {
     ...result,
-    animation_mode: 'Video Input',
+    animation_mode: feedback ? '2D' : 'Video Input',
     video_init_path: withTypeAtEnd(source.url),
     hybrid_generate_inputframes: true,
     overwrite_extracted_frames: true,
@@ -153,7 +169,7 @@ export function deforumVideoInputSettings(
     hybrid_composite: 'Normal',
     hybrid_comp_alpha_schedule: settings.hybrid_comp_alpha_schedule ?? DEFAULT_VIDEO_ALPHA,
     hybrid_comp_mask_type: 'None',
-    hybrid_motion: 'None',
+    hybrid_motion: settings.hybrid_motion ?? 'None',
     hybrid_use_init_image: false,
     // The first frame's init is loaded at the source's size, not width x
     // height, and the composite's blend then fails ("images do not match").

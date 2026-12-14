@@ -136,4 +136,26 @@ describe('handleDeforumVideoJob video input', () => {
       batch_name: 'job-1',
     });
   });
+
+  test('a source render takes optical-flow hybrid motion', async () => {
+    await handleDeforumVideoJob(
+      makeJob({
+        source_dream_uuid: SOURCE_UUID,
+        animation_mode: '2D',
+        hybrid_motion: 'Optical Flow',
+        hybrid_flow_method: 'RAFT',
+        prompts: { 0: 'oil paint' },
+      })
+    );
+    expect(sentSettings()).toMatchObject({
+      animation_mode: '2D',
+      hybrid_motion: 'Optical Flow',
+      hybrid_flow_method: 'RAFT',
+    });
+  });
+
+  test('without a source, hybrid motion is dropped', async () => {
+    await handleDeforumVideoJob(makeJob({ hybrid_motion: 'Optical Flow', prompts: { 0: 'a forest' } }));
+    expect(sentSettings()).not.toHaveProperty('hybrid_motion');
+  });
 });
