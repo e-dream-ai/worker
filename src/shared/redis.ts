@@ -22,6 +22,4 @@ const redisClient = REDISCLOUD_URL
     })
   : new Redis(redisOptions);
 
-if (env.DEBUG) console.log('redisClient', REDISCLOUD_URL, redisClient);
-
 export default redisClient;
