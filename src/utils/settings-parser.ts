@@ -2,11 +2,9 @@ import { z } from 'zod';
 
 export type SettingsSchema = z.ZodObject;
 
-export interface ParsedSettings {
-  readonly settings: Record<string, unknown>;
-  readonly ignored: readonly string[];
-  readonly invalid: readonly string[];
-}
+export type ParsedSettings<Settings> =
+  | { readonly success: true; readonly settings: Settings; readonly ignored: readonly string[] }
+  | { readonly success: false; readonly invalid: readonly string[] };
 
 const MAX_LISTED_KEYS = 40;
 const MAX_LISTED_KEY_LENGTH = 60;
@@ -29,15 +27,22 @@ export const text = (maxLength: number) =>
 export const forKeys = <Schema extends z.ZodType>(keys: readonly string[], schema: Schema): Record<string, Schema> =>
   Object.fromEntries(keys.map((key) => [key, schema]));
 
-export function parseSettings(input: Readonly<Record<string, unknown>>, schema: SettingsSchema): ParsedSettings {
+export function parseSettings<Schema extends SettingsSchema>(
+  input: Readonly<Record<string, unknown>>,
+  schema: Schema
+): ParsedSettings<z.output<Schema>> {
   const known = new Set(Object.keys(schema.shape));
   const present = Object.entries(input).filter(([, value]) => value !== null && value !== undefined);
   const result = schema.safeParse(Object.fromEntries(present.filter(([key]) => known.has(key))));
 
+  if (!result.success) {
+    return { success: false, invalid: [...new Set(result.error.issues.map((issue) => String(issue.path[0])))] };
+  }
+
   return {
-    settings: result.success ? result.data : {},
+    success: true,
+    settings: result.data,
     ignored: present.map(([key]) => key).filter((key) => !known.has(key)),
-    invalid: result.success ? [] : [...new Set(result.error.issues.map((issue) => String(issue.path[0])))],
   };
 }
 

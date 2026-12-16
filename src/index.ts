@@ -23,6 +23,7 @@ import {
   handleNvidiaVsrJob,
   handleVideoIngestJob,
   handleDiscoDiffusionJob,
+  handleMinimaxH3Job,
 } from './workers/job-handlers.js';
 import { handleFalVideoJob, handleFalImageJob } from './workers/fal-handlers.js';
 import { handleImageNormalizeJob } from './workers/image-normalize.handler.js';
@@ -51,6 +52,7 @@ WorkerFactory.createWorker('ltxi2v', handleLtxI2VJob);
 WorkerFactory.createWorker('nvidiavsr', handleNvidiaVsrJob);
 WorkerFactory.createWorker('videoingest', handleVideoIngestJob);
 WorkerFactory.createWorker('discodiffusion', handleDiscoDiffusionJob);
+WorkerFactory.createWorker('minimaxh3', handleMinimaxH3Job);
 WorkerFactory.createWorker('falvideo', handleFalVideoJob);
 WorkerFactory.createWorker('falimage', handleFalImageJob);
 WorkerFactory.createWorker(IMAGE_NORMALIZE_QUEUE, handleImageNormalizeJob, env.IMAGE_INGEST_CONCURRENCY);
@@ -167,6 +169,14 @@ const discoDiffusionQueue = new Queue('discodiffusion', {
     },
   },
 });
+const minimaxH3Queue = new Queue('minimaxh3', {
+  connection: redisClient,
+  streams: {
+    events: {
+      maxLen: 100,
+    },
+  },
+});
 const falVideoQueue = new Queue('falvideo', {
   connection: redisClient,
   streams: {
@@ -222,6 +232,7 @@ createBullBoard({
     nvidiaVsrQueue,
     videoingestQueue,
     discoDiffusionQueue,
+    minimaxH3Queue,
     falVideoQueue,
     falImageQueue,
     imageNormalizeQueue,

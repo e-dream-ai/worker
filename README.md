@@ -64,6 +64,7 @@ The [engines](https://github.com/e-dream-ai/engines) repo has a JSON config and 
   - `RUNPOD_NVIDIA_SR_ENDPOINT_ID`
   - `RUNPOD_VIDEOINGEST_ENDPOINT_ID`
   - `RUNPOD_DISCODIFFUSION_ENDPOINT_ID`
+  - `RUNPOD_MINIMAX_H3_ENDPOINT_ID`
 - **Cloudflare R2:** `R2_BUCKET_NAME`, `R2_ENDPOINT_URL`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`
 - **Image inputs:** `INPUT_MEDIA_ALLOWED_HOSTS`, a comma-separated list of hostnames (no scheme, port or path) that an image URL in a job may point at, normally the image worker's host for that environment. When it is empty, jobs accept only dream UUIDs as image inputs.
 - **Backend:** `BACKEND_URL`, `BACKEND_API_KEY`, `INTERNAL_API_KEY`

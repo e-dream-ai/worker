@@ -1,5 +1,6 @@
 import { getJobRunContext } from '../utils/job-progress.js';
 import { Job, UnrecoverableError } from 'bullmq';
+import type { z } from 'zod';
 import {
   ImageSize,
   NonEmptyArray,
@@ -24,6 +25,7 @@ import {
 } from '../utils/deforum-video-input.js';
 import { deforumBlankFrameUrl } from '../services/deforum-blank-frame.service.js';
 import { DISCO_SETTINGS } from '../config/disco.config.js';
+import { MINIMAX_H3_SETTINGS, MinimaxH3Settings } from '../config/minimax-h3.config.js';
 import { SettingsSchema, listKeys, parseSettings } from '../utils/settings-parser.js';
 import env from '../shared/env.js';
 import { endpoints } from '../config/runpod.config.js';
@@ -56,23 +58,23 @@ const isFrameKey = (key: string): boolean => /^\d+$/.test(key);
 /** How much of each source frame an AnimateDiff render over a video redraws. */
 const ANIMATEDIFF_VIDEO_DENOISE = 0.6;
 
-async function parseJobSettings(
+async function parseJobSettings<Schema extends SettingsSchema>(
   job: Job,
   input: Readonly<Record<string, unknown>>,
-  schema: SettingsSchema,
+  schema: Schema,
   label: string
-): Promise<Record<string, unknown>> {
+): Promise<z.output<Schema>> {
   const userSettings = Object.fromEntries(Object.entries(input).filter(([key]) => !JOB_CONTROL_KEYS.has(key)));
-  const { settings, ignored, invalid } = parseSettings(userSettings, schema);
+  const parsed = parseSettings(userSettings, schema);
 
-  if (invalid.length > 0) {
-    throw new UnrecoverableError(`Invalid ${label} settings: ${listKeys(invalid)}`);
+  if (parsed.success === false) {
+    throw new UnrecoverableError(`Invalid ${label} settings: ${listKeys(parsed.invalid)}`);
   }
-  if (ignored.length > 0) {
-    await job.log(`${new Date().toISOString()}: Ignored unsupported ${label} settings: ${listKeys(ignored)}`);
+  if (parsed.ignored.length > 0) {
+    await job.log(`${new Date().toISOString()}: Ignored unsupported ${label} settings: ${listKeys(parsed.ignored)}`);
   }
 
-  return settings;
+  return parsed.settings;
 }
 
 interface Wan22T2V720Params {
@@ -1887,6 +1889,36 @@ export async function handleDiscoDiffusionJob(job: Job): Promise<any> {
 
   const runpodId = await submitOrResumeRunpodJob(job, endpoints.discoDiffusion, { input });
   const result = await statusHandler.handleStatus(endpoints.discoDiffusion, runpodId, job);
+
+  if (dream_uuid && auto_upload !== false && result?.r2_url) {
+    await videoServiceClient.uploadGeneratedVideo(
+      dream_uuid,
+      result.r2_url,
+      result.render_duration,
+      getJobRunContext(job)
+    );
+  }
+
+  return result;
+}
+
+async function minimaxH3Keyframes({ images, width, height }: MinimaxH3Settings): Promise<string[]> {
+  const keyframes = await Promise.all(images.map((image) => processImageForModel(image, [{ width, height }])));
+  return keyframes.map(({ url }) => url);
+}
+
+export async function handleMinimaxH3Job(job: Job): Promise<any> {
+  const { dream_uuid, auto_upload = true, ...promptData } = job.data || {};
+
+  const settings = await parseJobSettings(job, promptData, MINIMAX_H3_SETTINGS, 'MiniMax H3');
+
+  const runpodId = await submitOrResumeRunpodJob(
+    job,
+    endpoints.minimaxH3,
+    async () => ({ input: { ...settings, images: await minimaxH3Keyframes(settings) } }),
+    30000
+  );
+  const result = await statusHandler.handleStatus(endpoints.minimaxH3, runpodId, job);
 
   if (dream_uuid && auto_upload !== false && result?.r2_url) {
     await videoServiceClient.uploadGeneratedVideo(
