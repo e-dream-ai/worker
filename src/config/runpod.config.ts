@@ -15,6 +15,7 @@ export const endpoints = {
   nvidiaVsr: runpod.endpoint(env.RUNPOD_NVIDIA_SR_ENDPOINT_ID),
   videoingest: runpod.endpoint(env.RUNPOD_VIDEOINGEST_ENDPOINT_ID),
   discoDiffusion: runpod.endpoint(env.RUNPOD_DISCODIFFUSION_ENDPOINT_ID),
+  minimaxH3: runpod.endpoint(env.RUNPOD_MINIMAX_H3_ENDPOINT_ID),
   wanT2V: new PublicEndpointService('wan-2-2-t2v-720'),
   wanI2V: new PublicEndpointService('wan-2-2-i2v-720'),
   wanI2VLora: new PublicEndpointService('wan-2-2-t2v-720-lora'),
