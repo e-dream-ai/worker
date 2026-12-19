@@ -11,13 +11,11 @@ export async function loadSnapshot(runpod: RunpodAdminClient): Promise<Snapshot>
   ]);
 
   const statuses = await Promise.all(
-    endpoints.map(
-      async (endpoint): Promise<EndpointStatus> => ({
-        endpoint,
-        health: await settle(runpod.getHealth(endpoint.id)),
-        availability: gpuStock.ok ? endpointAvailability(endpoint, gpuStock.value) : null,
-      })
-    )
+    endpoints.map(async (endpoint): Promise<EndpointStatus> => ({
+      endpoint,
+      health: await settle(runpod.getHealth(endpoint.id)),
+      availability: gpuStock.ok ? endpointAvailability(endpoint, gpuStock.value) : null,
+    }))
   );
 
   return {
