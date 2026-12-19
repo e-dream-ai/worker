@@ -1,0 +1,11 @@
+strictPeerDependencies: true
+
+trustPolicy: no-downgrade
+
+# Optional speed-up for BullMQ. It ships prebuilt, so it needs no install script.
+allowBuilds:
+  msgpackr-extract: false
+
+overrides:
+  "minimatch@>=7.4.0 <=11.0.7": "^11.0.8"
+  "semver@>=7.0.0 <7.8.6": "^7.8.6"
