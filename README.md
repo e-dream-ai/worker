@@ -5,16 +5,16 @@ The worker consumes generation jobs that the backend puts on Redis (BullMQ) queu
 ## Setup
 
 1. `nvm install && nvm use`
-2. `npm install`
+2. `pnpm install`
 3. `cp .env.example .env` and fill in what you need (see [Environment variables](#environment-variables))
-4. `npm run build`
+4. `pnpm build`
 
 ## Checks
 
-- `npm test`: unit tests (vitest). Providers are mocked, so no API keys or Redis are needed.
-- `npm run test:coverage`: the same tests, with a report of which code they run in `coverage/index.html`.
-- `npm run typecheck`
-- `npm run lint`: ESLint, including Prettier formatting.
+- `pnpm test`: unit tests (vitest). Providers are mocked, so no API keys or Redis are needed.
+- `pnpm test:coverage`: the same tests, with a report of which code they run in `coverage/index.html`.
+- `pnpm typecheck`
+- `pnpm lint`: ESLint, including Prettier formatting.
 
 ## Developing and testing changes
 
@@ -83,9 +83,9 @@ The [engines](https://github.com/e-dream-ai/engines) repo has a JSON config and 
 Lists every serverless endpoint on the RunPod account (alpha and stage) with its worker limits, live workers, queue and GPU stock, plus the account totals. It also points out likely reasons jobs are waiting and can change an endpoint's max workers. It builds the worker before it runs.
 
 ```bash
-npm run runpod                                   # status of every endpoint
-npm run runpod -- set-max alpha_deforum 8        # show what the change would do, nothing is applied
-npm run runpod -- set-max alpha_deforum 8 --yes  # apply it
+pnpm runpod                                      # status of every endpoint
+pnpm runpod set-max alpha_deforum 8        # show what the change would do, nothing is applied
+pnpm runpod set-max alpha_deforum 8 --yes  # apply it
 ```
 
 - `set-max` takes the endpoint name or id and only changes anything with `--yes`. Max workers can't go below the endpoint's min workers.
@@ -112,47 +112,47 @@ Marketing sends are triggered from the `worker/` project and processed by the ma
 
 ```bash
 cd worker
-npm run build
+pnpm build
 ```
 
 ### One-command send (starts worker + triggers send)
 
 ```bash
-npm run marketing:send -- --template-id tpl_123 --dry-run
+pnpm marketing:send --template-id tpl_123 --dry-run
 ```
 
 ```bash
-npm run marketing:send -- --template-id tpl_123 --limit 100 --offset 0
+pnpm marketing:send --template-id tpl_123 --limit 100 --offset 0
 ```
 
 Send to one specific user:
 
 ```bash
-npm run marketing:send -- --template-id tpl_123 --email user@example.com
+pnpm marketing:send --template-id tpl_123 --email user@example.com
 ```
 
 or by user id:
 
 ```bash
-npm run marketing:send -- --template-id tpl_123 --user-id 42
+pnpm marketing:send --template-id tpl_123 --user-id 42
 ```
 
 Send to users whose emails start with specific prefixes:
 
 ```bash
-npm run marketing:send -- --template-id tpl_123 --email-prefix spot --email-prefix patrik.vulinec56
+pnpm marketing:send --template-id tpl_123 --email-prefix spot --email-prefix patrik.vulinec56
 ```
 
 Send only to users on a minimum client version:
 
 ```bash
-npm run marketing:send -- --template-id tpl_123 --min-last-client-version 0.14.7
+pnpm marketing:send --template-id tpl_123 --min-last-client-version 0.14.7
 ```
 
 Filters can be combined:
 
 ```bash
-npm run marketing:send -- --template-id tpl_123 --email-prefix spot --min-last-client-version 0.14.7
+pnpm marketing:send --template-id tpl_123 --email-prefix spot --min-last-client-version 0.14.7
 ```
 
 The command starts the marketing worker in-process and will auto-exit when the queue is empty. You can also stop it early with Ctrl+C.
