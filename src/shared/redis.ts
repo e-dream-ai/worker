@@ -1,4 +1,4 @@
-import Redis, { RedisOptions } from 'ioredis';
+import { Redis, RedisOptions } from 'ioredis';
 import env from './env.js';
 
 const REDIS_HOST = env.REDIS_HOST;
