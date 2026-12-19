@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
-import { WORKER_MODELS } from '../config/models.config';
-import { formatSize, isTransformableUrl, pickTarget, sameSize, withGeometry } from './image-geometry';
+import { WORKER_MODELS } from '../config/models.config.js';
+import { formatSize, isTransformableUrl, pickTarget, sameSize, withGeometry } from './image-geometry.js';
 
 const kling = WORKER_MODELS['kling-i2v'];
 if (kling.mediaType !== 'video' || !kling.inputGeometry) {
