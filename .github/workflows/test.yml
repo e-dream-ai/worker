@@ -24,18 +24,25 @@ jobs:
     name: Lint, type check and unit tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    services:
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
     steps:
       - uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
         with:
           persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
         with:
           node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm run test:coverage
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm peers check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test:coverage
       - name: Coverage summary
         run: |
           {
@@ -44,3 +51,22 @@ jobs:
             echo "|---|---|---|"
             jq -r '.total | ["statements", "branches", "functions", "lines"][] as $k | "| \($k) | \(.[$k].pct)% | \(.[$k].covered) of \(.[$k].total) |"' coverage/coverage-summary.json
           } >> "$GITHUB_STEP_SUMMARY"
+      # Types and tests do not catch a package that fails when it is loaded.
+      - name: Start the worker with production packages only
+        env:
+          NODE_ENV: production
+          PORT: 3000
+          ADMIN_PASS: only-for-this-ci-job
+        run: |
+          pnpm build
+          pnpm prune --prod --ignore-scripts
+          node dist/index.js > worker.log 2>&1 &
+          for _ in $(seq 20); do
+            if curl --silent --fail --output /dev/null --user "admin:$ADMIN_PASS" http://localhost:3000/admin/queues/; then
+              echo "The worker started"
+              exit 0
+            fi
+            sleep 1
+          done
+          cat worker.log
+          exit 1
