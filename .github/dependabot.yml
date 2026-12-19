@@ -1,0 +1,30 @@
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    target-branch: "stage"
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns:
+          - "*"
+
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    target-branch: "stage"
+    cooldown:
+      default-days: 7
+    # Minor and patch updates come in one weekly pull request, which merges itself
+    # when the tests pass (see workflows/test.yml). Major ones come separately.
+    groups:
+      routine:
+        update-types:
+          - "minor"
+          - "patch"
