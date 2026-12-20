@@ -208,8 +208,8 @@ importers:
         specifier: ^1.11.0
         version: 1.11.0
       '@runpod/typescript-api-sdk':
-        specifier: 0.6.0
-        version: 0.6.0
+        specifier: 2.1.0
+        version: 2.1.0
       axios:
         specifier: ^1.22.0
         version: 1.22.0(debug@4.4.3(supports-color@5.5.0))(supports-color@5.5.0)
@@ -247,8 +247,8 @@ importers:
         specifier: ^8.0.1
         version: 8.0.1
       runpod-sdk:
-        specifier: ^1.1.2
-        version: 1.1.2
+        specifier: ^2.1.0
+        version: 2.2.0
       sharp:
         specifier: ^0.35.6
         version: 0.35.6(@types/node@26.6.12)
@@ -823,8 +823,12 @@ packages:
   '@rolldown/pluginutils@1.1.2':
     resolution: {integrity: sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA==}
 
-  '@runpod/typescript-api-sdk@0.6.0':
-    resolution: {integrity: sha512-snLYOG5etZeN0Q1g/SlUUU3QiUPCZW473v7Waps3VJdrJfdULS6nawbI7AP3LOhoh9QRE1ydrjvXNyxKJIGQLQ==}
+  '@runpod/typescript-api-sdk@2.1.0':
+    resolution: {integrity: sha512-QkynuawuDLuNCSxFS2Tav9k3HQBi2rm3qFhxRSQL0Tm64xC2szMwunXdQ8ILEXDYX56mImzqJV3gxpSMhVHI5Q==}
+    engines: {node: '>=20'}
+
+  '@runpod/typescript-api-sdk@2.2.0':
+    resolution: {integrity: sha512-I3DTGFggXKT/i2zniZqGivhB1P0P5fDVZam9CKYKQYys19ND2ZFJeehAsymOn01jL+R7FV4kyPXpH+9VMATRyA==}
     engines: {node: '>=20'}
 
   '@smithy/core@3.43.2':
@@ -2113,9 +2117,6 @@ packages:
     resolution: {integrity: sha512-bvpC1/FAyCs9N4zOou5SfKHfyzEnDadNuspMmBKFU7enxU6Mx2DMtDhXavBs2G3SC1SpyDhJkOk5InIIMMEksw==}
     engines: {node: '>=0.6'}
 
-  ramda@0.29.1:
-    resolution: {integrity: sha512-OfxIeWzd4xdUNxlWhgFazxsA/nl3mS4/jGZI5n00uWOoSSFRhC1b6gl6xvmzUamgmqELraWp0J/qqVlXYPDPyA==}
-
   range-parser@1.3.0:
     resolution: {integrity: sha512-hek2mFQpPuI4E1BBKrSto+BU3e3x4xuarsbiwr3+lf7p44juvFMV0XFWQAP3xUyqXA4RrXLIoaSUGbSt056ZMw==}
     engines: {node: '>= 0.6'}
@@ -2166,9 +2167,9 @@ packages:
     resolution: {integrity: sha512-bpowRfGjEPe8t9R6fJIzhwmyCGAXwKvxBUsgJm+bJukwdcWmUXbMo7p22w7aYmQBPQTUMNqMV39YX0kMou3z8w==}
     engines: {node: '>= 18'}
 
-  runpod-sdk@1.1.2:
-    resolution: {integrity: sha512-t/ngt8/pVtuJaaW4alGgqD01BBFpLB4dZ3GNyfLQX3X7vW/oxt3Bhpf2CGGSfTvnBHhotd095/YQ186FP0eXHg==}
-    deprecated: 'Runpod no longer maintains runpod-sdk 1.x. Version 2.x has breaking changes. See the migration guide before you upgrade: https://github.com/runpod/js-sdk/tree/main/packages/runpod-sdk#upgrading-from-1x'
+  runpod-sdk@2.2.0:
+    resolution: {integrity: sha512-2C77SB9IoOy4NZQ0gpDM++wGVkZbEZOhKByzzHSFlpnWDrMY025ZIlTR1cwALKZ1nFb+Ny/03EN8B5rfP2Vm0w==}
+    engines: {node: '>=20'}
 
   rxjs@7.8.2:
     resolution: {integrity: sha512-dhKf903U/PQZY6boNNtAGdWbG85WAbjT/1xYoZIC7FAY0yWapOBQVsVrDl58W86//e1VpMNBtRV4MaXfdMySFA==}
@@ -2314,10 +2315,6 @@ packages:
     resolution: {integrity: sha512-U+/AXT6LWsxnj2vz9HeUuPWBNgdWxjyIEjEPdbJARC9txmgPzo2VEdqnFo4hHaNyMPtycyVJrSaQYeQv/PoyyA==}
     engines: {node: ^14.18.0 || >=16.0.0}
 
-  tiny-lru@11.4.7:
-    resolution: {integrity: sha512-w/Te7uMUVeH0CR8vZIjr+XiN41V+30lkDdK+NRIDCUYKKuL9VcmaUEmaPISuwGhLlrTGh5yu18lENtR9axSxYw==}
-    engines: {node: '>=12'}
-
   tinybench@6.2.5:
     resolution: {integrity: sha512-b/8GRMdnY4cqkfCLyaFpTGIv1qwfi3oT0mWaepwT++6Z/ZrYehNfZZ2JDKVLKGhNoEkS3IIB1ELtCT0XS5DtOA==}
     engines: {node: '>=20.0.0'}
@@ -2355,10 +2352,6 @@ packages:
     engines: {node: '>=18.12'}
     peerDependencies:
       typescript: '>=4.8.4'
-
-  ts-deepmerge@7.0.3:
-    resolution: {integrity: sha512-Du/ZW2RfwV/D4cmA5rXafYjBQVuvu4qGiEEla4EmEHVHgRdx68Gftx7i66jn2bzHPwSVZY36Ae6OuDn9el4ZKA==}
-    engines: {node: '>=14.13.1'}
 
   ts-toolbelt@9.6.0:
     resolution: {integrity: sha512-nsZd8ZeNUzukXPlJmTBwUAuABDe/9qtVDelJeT/qW0ow3ZS3BsQJtNkan1802aM9Uf68/Y8ljw86Hu0h5IUW3w==}
@@ -2522,9 +2515,6 @@ packages:
 
   wrappy@1.0.2:
     resolution: {integrity: sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ==}
-
-  xior@0.1.4:
-    resolution: {integrity: sha512-vigS5TEZEmM76FeE/tmIhp0MX9dHOdysxMTKtWgzjbuPK5Hmgi+zwgiI6xVShMkQqPf6mpXIcywYidOJwmksaw==}
 
   y18n@5.0.8:
     resolution: {integrity: sha512-0pfFzegeDWJHJIAmTLRP2DwHjdF5s7jo9tuztdQxAhINCdvS+3nGINqPd00AphqJR/0LhANUS6/+7SCb98YOfA==}
@@ -3038,7 +3028,12 @@ snapshots:
 
   '@rolldown/pluginutils@1.1.2': {}
 
-  '@runpod/typescript-api-sdk@0.6.0':
+  '@runpod/typescript-api-sdk@2.1.0':
+    dependencies:
+      openapi-fetch: 0.17.0
+      structured-headers: 2.1.1
+
+  '@runpod/typescript-api-sdk@2.2.0':
     dependencies:
       openapi-fetch: 0.17.0
       structured-headers: 2.1.1
@@ -4206,8 +4201,6 @@ snapshots:
       es-define-property: 1.0.1
       side-channel: 1.1.1
 
-  ramda@0.29.1: {}
-
   range-parser@1.3.0: {}
 
   raw-body@3.0.2:
@@ -4276,10 +4269,9 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  runpod-sdk@1.1.2:
+  runpod-sdk@2.2.0:
     dependencies:
-      ramda: 0.29.1
-      xior: 0.1.4
+      '@runpod/typescript-api-sdk': 2.2.0
 
   rxjs@7.8.2:
     dependencies:
@@ -4458,8 +4450,6 @@ snapshots:
       '@dual-bundle/import-meta-resolve': 4.2.1
       '@pkgr/core': 0.3.6
 
-  tiny-lru@11.4.7: {}
-
   tinybench@6.2.5: {}
 
   tinyexec@1.5.1: {}
@@ -4484,8 +4474,6 @@ snapshots:
   ts-api-utils@2.5.0(typescript@6.0.3):
     dependencies:
       typescript: 6.0.3
-
-  ts-deepmerge@7.0.3: {}
 
   ts-toolbelt@9.6.0: {}
 
@@ -4593,11 +4581,6 @@ snapshots:
       strip-ansi: 7.2.0
 
   wrappy@1.0.2: {}
-
-  xior@0.1.4:
-    dependencies:
-      tiny-lru: 11.4.7
-      ts-deepmerge: 7.0.3
 
   y18n@5.0.8: {}
 
