@@ -255,7 +255,9 @@ app.use(
 
 app.use('/admin/queues', serverAdapter.getRouter());
 
-app.listen(env.PORT, () => {
+app.listen(env.PORT, (error) => {
+  // Express 5 passes a failed start here instead of crashing
+  if (error) throw error;
   console.log(`Running on port ${env.PORT} in ${env.NODE_ENV} mode...`);
   console.log(`Admin UI: http://localhost:${env.PORT}/admin/queues`);
 });
