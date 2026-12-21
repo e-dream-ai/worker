@@ -196,8 +196,8 @@ importers:
         specifier: ^3.1193.0
         version: 3.1193.0
       '@bull-board/api':
-        specifier: ^6.21.3
-        version: 6.21.3(@bull-board/ui@6.21.3)
+        specifier: ^9.14.0
+        version: 9.14.0(@bull-board/ui@9.14.0(bullmq@5.81.6(supports-color@5.5.0))(typescript@6.0.3))(bullmq@5.81.6(supports-color@5.5.0))(typescript@6.0.3)
       '@bull-board/express':
         specifier: ^6.21.3
         version: 6.21.3(supports-color@5.5.0)
@@ -421,11 +421,26 @@ packages:
     peerDependencies:
       '@bull-board/ui': 6.21.3
 
+  '@bull-board/api@9.14.0':
+    resolution: {integrity: sha512-4RQgT8Uj8wU1G2vw3qBJq1u0c/GwmGBP5+zZEfk7T1juzjeSal5qQ1U4AV59xftm4TW867IfUIIBqEyY7dhfKQ==}
+    peerDependencies:
+      '@bull-board/ui': 9.14.0
+      bull: ^4.16.5
+      bullmq: ^5.56.0 || ^6.0.0
+    peerDependenciesMeta:
+      bull:
+        optional: true
+      bullmq:
+        optional: true
+
   '@bull-board/express@6.21.3':
     resolution: {integrity: sha512-9tE5osCSjjDYCJtTt/bOeXGbykPlhiIKtlGG3/YPCuvQ3qkYrjdBiXSzEUXGqqgX6Kf4HVri/UuY8gy99g/A7w==}
 
   '@bull-board/ui@6.21.3':
     resolution: {integrity: sha512-s/PLBJab8cnoQAGVqjQb0v4oGe0KgB4aQ5G5g93doxzXB/D+wkXNL9P9+zLWLldBJXE57jL4CR99ttDCIiyNHw==}
+
+  '@bull-board/ui@9.14.0':
+    resolution: {integrity: sha512-9ipMKMSeYWlqQBnrrxXGkWjNZk/Rj3ALTrrPuHHOldPw975Br2D8TFCGF/rU0Jgw2qgB+jc1vOkRFjXLhZti1A==}
 
   '@cacheable/memory@2.2.2':
     resolution: {integrity: sha512-3hVfIqv0zB6W6TmFQS/O5qJY5G/PHpIFWn97VJso4m/GhjQra3X5Pwr7ST1e2QH5I0XBVCY55IK4ZvaP/HO1qw==}
@@ -2213,6 +2228,14 @@ packages:
   uri-js@4.4.1:
     resolution: {integrity: sha512-7rKUyy33Q1yc98pQ1DAmLtwX109F7TIfWlW1Ydo8Wl1ii1SeHieeh0HHfPeL2fMXK6z0s8ecKs9frCuLJvndBg==}
 
+  valibot@1.6.0:
+    resolution: {integrity: sha512-r8Cpu38zehdfONp8KbtWDDAFR3S3sklmSm0hAn61yC5WUKJvMr4LTds+c3kQqkjw4bKliHlo29doqZk0mbiTXQ==}
+    peerDependencies:
+      typescript: '>=5'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+
   vary@1.1.2:
     resolution: {integrity: sha512-BNGbWLfd0eUPabhkXUVm0j8uuvREyTh5ovRa/dyow/BqAbZJyC+5fU+IzQOzmAKzYqYRAISoRhdQr3eIZ/PXqg==}
     engines: {node: '>= 0.8'}
@@ -2547,6 +2570,16 @@ snapshots:
       '@bull-board/ui': 6.21.3
       redis-info: 3.1.0
 
+  '@bull-board/api@9.14.0(@bull-board/ui@9.14.0(bullmq@5.81.6(supports-color@5.5.0))(typescript@6.0.3))(bullmq@5.81.6(supports-color@5.5.0))(typescript@6.0.3)':
+    dependencies:
+      '@bull-board/ui': 9.14.0(bullmq@5.81.6(supports-color@5.5.0))(typescript@6.0.3)
+      redis-info: 3.1.0
+      valibot: 1.6.0(typescript@6.0.3)
+    optionalDependencies:
+      bullmq: 5.81.6(supports-color@5.5.0)
+    transitivePeerDependencies:
+      - typescript
+
   '@bull-board/express@6.21.3(supports-color@5.5.0)':
     dependencies:
       '@bull-board/api': 6.21.3(@bull-board/ui@6.21.3)
@@ -2559,6 +2592,14 @@ snapshots:
   '@bull-board/ui@6.21.3':
     dependencies:
       '@bull-board/api': 6.21.3(@bull-board/ui@6.21.3)
+
+  '@bull-board/ui@9.14.0(bullmq@5.81.6(supports-color@5.5.0))(typescript@6.0.3)':
+    dependencies:
+      '@bull-board/api': 9.14.0(@bull-board/ui@9.14.0(bullmq@5.81.6(supports-color@5.5.0))(typescript@6.0.3))(bullmq@5.81.6(supports-color@5.5.0))(typescript@6.0.3)
+    transitivePeerDependencies:
+      - bull
+      - bullmq
+      - typescript
 
   '@cacheable/memory@2.2.2':
     dependencies:
@@ -4154,6 +4195,10 @@ snapshots:
   uri-js@4.4.1:
     dependencies:
       punycode: 2.3.1
+
+  valibot@1.6.0(typescript@6.0.3):
+    optionalDependencies:
+      typescript: 6.0.3
 
   vary@1.1.2: {}
 

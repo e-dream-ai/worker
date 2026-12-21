@@ -23,7 +23,7 @@
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1193.0",
     "@aws-sdk/s3-request-presigner": "^3.1193.0",
-    "@bull-board/api": "^6.21.3",
+    "@bull-board/api": "^9.14.0",
     "@bull-board/express": "^6.21.3",
     "@commander-js/extra-typings": "~15.1.0",
     "@fal-ai/client": "^1.11.0",
