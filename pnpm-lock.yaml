@@ -197,10 +197,10 @@ importers:
         version: 3.1193.0
       '@bull-board/api':
         specifier: ^9.14.0
-        version: 9.14.0(@bull-board/ui@9.14.0(bullmq@6.7.14(ioredis@5.11.1(supports-color@5.5.0)))(typescript@6.0.3))(bullmq@6.7.14(ioredis@5.11.1(supports-color@5.5.0)))(typescript@6.0.3)
+        version: 9.14.0(@bull-board/ui@9.14.0(bullmq@6.7.14(ioredis@6.2.0(supports-color@5.5.0)))(typescript@6.0.3))(bullmq@6.7.14(ioredis@6.2.0(supports-color@5.5.0)))(typescript@6.0.3)
       '@bull-board/express':
         specifier: ^9.14.0
-        version: 9.14.0(bullmq@6.7.14(ioredis@5.11.1(supports-color@5.5.0)))(supports-color@5.5.0)(typescript@6.0.3)
+        version: 9.14.0(bullmq@6.7.14(ioredis@6.2.0(supports-color@5.5.0)))(supports-color@5.5.0)(typescript@6.0.3)
       '@commander-js/extra-typings':
         specifier: ~15.1.0
         version: 15.1.0(commander@15.1.0)
@@ -215,7 +215,7 @@ importers:
         version: 1.22.0(debug@4.4.3(supports-color@5.5.0))(supports-color@5.5.0)
       bullmq:
         specifier: ^6.7.14
-        version: 6.7.14(ioredis@5.11.1(supports-color@5.5.0))
+        version: 6.7.14(ioredis@6.2.0(supports-color@5.5.0))
       commander:
         specifier: ^15.1.0
         version: 15.1.0
@@ -235,8 +235,8 @@ importers:
         specifier: ^4.0.4
         version: 4.0.7
       ioredis:
-        specifier: ^5.8.2
-        version: 5.11.1(supports-color@5.5.0)
+        specifier: ^6.1.1
+        version: 6.2.0(supports-color@5.5.0)
       multer:
         specifier: ^2.5.0
         version: 2.5.0
@@ -671,8 +671,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@ioredis/commands@1.10.0':
-    resolution: {integrity: sha512-UmeW7z4LfctwoQ5wkhVzgq8tXkreED2xZGpX+Bg+zA+WJFZCT6c062AfCK/Dfk81xZnnwdhJCUMkitihRaoC2Q==}
+  '@ioredis/commands@2.4.0':
+    resolution: {integrity: sha512-fyu7ZM5RvtsYZ3pz4DFlPqSGB3aoVD9ir0vL6/TLtRo8EMuC7f0Z+qGBskDkUL/gJs5fzelxityZAfNNUCrVrQ==}
 
   '@isaacs/nonrecursive-glob-match@1.1.9':
     resolution: {integrity: sha512-uXuV6TxU6czn7KUFnzIMwFCv4WJjOQWFViuBHIagewb5IVG4wvziEE6PIecZ68onEFrvfIRFoI1CqsQrKnC3tA==}
@@ -1144,10 +1144,6 @@ packages:
     resolution: {integrity: sha512-k7ndgKhwoQveBL+/1tqGJYNz097I7WOvwbmmU2AR5+magtbjPWQTS1C5vzGkBC8Ym8UWRzfKUzUUqFLypY4Q+w==}
     engines: {node: '>=20'}
 
-  cluster-key-slot@1.1.1:
-    resolution: {integrity: sha512-rwHwUfXL40Chm1r08yrhU3qpUvdVlgkKNeyeGPOxnW8/SyVDvgRaed/Uz54AqWNaTCAThlj6QAs3TZcKI0xDEw==}
-    engines: {node: '>=0.10.0'}
-
   combined-stream@1.0.8:
     resolution: {integrity: sha512-FQN4MRfuJeHf7cBbBMJFXhKSDq+2kAArBlmRBvcvFE5BB1HZKXtSFASDhdlz9zOYwxh8lDdnvmMOe/+5cdoEdg==}
     engines: {node: '>= 0.8'}
@@ -1519,9 +1515,9 @@ packages:
   inherits@2.0.4:
     resolution: {integrity: sha512-k/vGaX4/Yla3WzyMCvTQOXYeIHvqOKtnqBduzTHpzpQZzAskKMhZ2K+EnBiSM9zGSoIFeMpXKxa4dYeZIQqewQ==}
 
-  ioredis@5.11.1:
-    resolution: {integrity: sha512-ehuGcf94bQXhfagULNXrJdfnWO38v070jxSx/qE87Kjzmu2fU7ro5EFAb+OPituLqgfyuQaym5DlrNydW2sJ9A==}
-    engines: {node: '>=12.22.0'}
+  ioredis@6.2.0:
+    resolution: {integrity: sha512-83CkI1bvtxX/Cw02kXUpLe4vrc5UX1N4q3iQawwXTiM2/+G0zSzkvUrTxn8fW4dCuWe5yDOd/HoYfmGLtk4Nfg==}
+    engines: {node: '>=20.0.0'}
 
   ipaddr.js@1.9.1:
     resolution: {integrity: sha512-0KI/607xoxSToH7GjN1FfSbLoU0+btTicjsQSWQlh/hZykN8KpmMf7uYwPW3R+akZ6R/w18ZlXSHBYXiYUPO3g==}
@@ -2003,10 +1999,6 @@ packages:
 
   redis-info@3.1.0:
     resolution: {integrity: sha512-ER4L9Sh/vm63DkIE0bkSjxluQlioBiBgf5w1UuldaW/3vPcecdljVDisZhmnCMvsxHNiARTTDDHGg9cGwTfrKg==}
-
-  redis-parser@3.0.0:
-    resolution: {integrity: sha512-DJnGAeenTdpMEH6uAJRK/uiyEIH9WVsUmoLwzudwGJUwZPp80PDBWPHXSAGNPwNvIXAbe7MSUB1zQFugFml66A==}
-    engines: {node: '>=4'}
 
   robot3@0.4.1:
     resolution: {integrity: sha512-hzjy826lrxzx8eRgv80idkf8ua1JAepRc9Efdtj03N3KNJuznQCPlyCJ7gnUmDFwZCLQjxy567mQVKmdv2BsXQ==}
@@ -2562,20 +2554,20 @@ snapshots:
 
   '@bcoe/v8-coverage@1.0.2': {}
 
-  '@bull-board/api@9.14.0(@bull-board/ui@9.14.0(bullmq@6.7.14(ioredis@5.11.1(supports-color@5.5.0)))(typescript@6.0.3))(bullmq@6.7.14(ioredis@5.11.1(supports-color@5.5.0)))(typescript@6.0.3)':
+  '@bull-board/api@9.14.0(@bull-board/ui@9.14.0(bullmq@6.7.14(ioredis@6.2.0(supports-color@5.5.0)))(typescript@6.0.3))(bullmq@6.7.14(ioredis@6.2.0(supports-color@5.5.0)))(typescript@6.0.3)':
     dependencies:
-      '@bull-board/ui': 9.14.0(bullmq@6.7.14(ioredis@5.11.1(supports-color@5.5.0)))(typescript@6.0.3)
+      '@bull-board/ui': 9.14.0(bullmq@6.7.14(ioredis@6.2.0(supports-color@5.5.0)))(typescript@6.0.3)
       redis-info: 3.1.0
       valibot: 1.6.0(typescript@6.0.3)
     optionalDependencies:
-      bullmq: 6.7.14(ioredis@5.11.1(supports-color@5.5.0))
+      bullmq: 6.7.14(ioredis@6.2.0(supports-color@5.5.0))
     transitivePeerDependencies:
       - typescript
 
-  '@bull-board/express@9.14.0(bullmq@6.7.14(ioredis@5.11.1(supports-color@5.5.0)))(supports-color@5.5.0)(typescript@6.0.3)':
+  '@bull-board/express@9.14.0(bullmq@6.7.14(ioredis@6.2.0(supports-color@5.5.0)))(supports-color@5.5.0)(typescript@6.0.3)':
     dependencies:
-      '@bull-board/api': 9.14.0(@bull-board/ui@9.14.0(bullmq@6.7.14(ioredis@5.11.1(supports-color@5.5.0)))(typescript@6.0.3))(bullmq@6.7.14(ioredis@5.11.1(supports-color@5.5.0)))(typescript@6.0.3)
-      '@bull-board/ui': 9.14.0(bullmq@6.7.14(ioredis@5.11.1(supports-color@5.5.0)))(typescript@6.0.3)
+      '@bull-board/api': 9.14.0(@bull-board/ui@9.14.0(bullmq@6.7.14(ioredis@6.2.0(supports-color@5.5.0)))(typescript@6.0.3))(bullmq@6.7.14(ioredis@6.2.0(supports-color@5.5.0)))(typescript@6.0.3)
+      '@bull-board/ui': 9.14.0(bullmq@6.7.14(ioredis@6.2.0(supports-color@5.5.0)))(typescript@6.0.3)
       ejs: 6.0.1
       express: 5.3.0(supports-color@5.5.0)
     transitivePeerDependencies:
@@ -2584,9 +2576,9 @@ snapshots:
       - supports-color
       - typescript
 
-  '@bull-board/ui@9.14.0(bullmq@6.7.14(ioredis@5.11.1(supports-color@5.5.0)))(typescript@6.0.3)':
+  '@bull-board/ui@9.14.0(bullmq@6.7.14(ioredis@6.2.0(supports-color@5.5.0)))(typescript@6.0.3)':
     dependencies:
-      '@bull-board/api': 9.14.0(@bull-board/ui@9.14.0(bullmq@6.7.14(ioredis@5.11.1(supports-color@5.5.0)))(typescript@6.0.3))(bullmq@6.7.14(ioredis@5.11.1(supports-color@5.5.0)))(typescript@6.0.3)
+      '@bull-board/api': 9.14.0(@bull-board/ui@9.14.0(bullmq@6.7.14(ioredis@6.2.0(supports-color@5.5.0)))(typescript@6.0.3))(bullmq@6.7.14(ioredis@6.2.0(supports-color@5.5.0)))(typescript@6.0.3)
     transitivePeerDependencies:
       - bull
       - bullmq
@@ -2775,7 +2767,7 @@ snapshots:
   '@img/sharp-win32-x64@0.35.6':
     optional: true
 
-  '@ioredis/commands@1.10.0': {}
+  '@ioredis/commands@2.4.0': {}
 
   '@isaacs/nonrecursive-glob-match@1.1.9': {}
 
@@ -3185,7 +3177,7 @@ snapshots:
     dependencies:
       fill-range: 7.1.1
 
-  bullmq@6.7.14(ioredis@5.11.1(supports-color@5.5.0)):
+  bullmq@6.7.14(ioredis@6.2.0(supports-color@5.5.0)):
     dependencies:
       cron-parser: 5.10.7
       msgpackr: 2.1.4
@@ -3193,7 +3185,7 @@ snapshots:
       semver: 7.8.6
       tslib: 2.9.1
     optionalDependencies:
-      ioredis: 5.11.1(supports-color@5.5.0)
+      ioredis: 6.2.0(supports-color@5.5.0)
 
   busboy@1.6.0:
     dependencies:
@@ -3240,8 +3232,6 @@ snapshots:
       string-width: 7.2.0
       strip-ansi: 7.2.0
       wrap-ansi: 9.0.2
-
-  cluster-key-slot@1.1.1: {}
 
   combined-stream@1.0.8:
     dependencies:
@@ -3605,14 +3595,12 @@ snapshots:
 
   inherits@2.0.4: {}
 
-  ioredis@5.11.1(supports-color@5.5.0):
+  ioredis@6.2.0(supports-color@5.5.0):
     dependencies:
-      '@ioredis/commands': 1.10.0
-      cluster-key-slot: 1.1.1
+      '@ioredis/commands': 2.4.0
       debug: 4.4.3(supports-color@5.5.0)
       denque: 2.1.0
       redis-errors: 1.2.0
-      redis-parser: 3.0.0
       standard-as-callback: 2.1.0
     transitivePeerDependencies:
       - supports-color
@@ -3918,10 +3906,6 @@ snapshots:
   redis-info@3.1.0:
     dependencies:
       lodash: 4.18.1
-
-  redis-parser@3.0.0:
-    dependencies:
-      redis-errors: 1.2.0
 
   robot3@0.4.1: {}
 
