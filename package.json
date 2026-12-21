@@ -15,7 +15,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "typecheck": "tsc -p tsconfig.test.json && tsc -p tsconfig.strict.json",
-    "prepare": "husky install",
+    "prepare": "husky",
     "runpod": "pnpm --silent build && node dist/runpod-cli.js"
   },
   "author": "Max Carlson",
@@ -57,7 +57,7 @@
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-prettier": "^5.5.7",
     "globals": "^17.15.0",
-    "husky": "^8.0.3",
+    "husky": "^9.1.7",
     "lint-staged": "^17.7.0",
     "nodemon": "^3.1.14",
     "prettier": "^3.10.3",
