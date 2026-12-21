@@ -26,7 +26,6 @@ const run = async () => {
       'completed',
       'delayed',
       'failed',
-      'paused',
       'prioritized',
       'repeat',
       'waiting',

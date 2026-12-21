@@ -276,7 +276,7 @@ export class CLIService {
 
     const { statusCode, body } = await request(`${workerUrl}/api/upload-image`, {
       method: 'POST',
-      body: formData,
+      body: formData.getBuffer(),
       headers: formData.getHeaders(),
     });
 

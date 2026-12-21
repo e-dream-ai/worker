@@ -1,4 +1,4 @@
-import { Queue, Worker } from 'bullmq';
+import { Queue, UnrecoverableError, Worker } from 'bullmq';
 import { request } from 'undici';
 import redisClient from '../shared/redis.js';
 import env from '../shared/env.js';
@@ -63,8 +63,9 @@ export const startMarketingEmailWorker = (opts?: StartMarketingWorkerOptions): W
       if (statusCode < 200 || statusCode >= 300) {
         const errorText = await body.text();
         await job.log(`Send failed: status=${statusCode} body=${errorText}`);
+        const failure = `Backend send-one failed: ${statusCode} ${errorText}`;
         if (statusCode === 403) {
-          job.discard();
+          throw new UnrecoverableError(failure);
         }
         if (statusCode === 429) {
           const retryAfterMs = getRetryAfterMs(headers['retry-after']);
@@ -72,7 +73,7 @@ export const startMarketingEmailWorker = (opts?: StartMarketingWorkerOptions): W
           await rateLimitQueue.rateLimit(retryAfterMs);
           throw Worker.RateLimitError();
         }
-        throw new Error(`Backend send-one failed: ${statusCode} ${errorText}`);
+        throw new Error(failure);
       }
 
       await job.log(`Send succeeded: status=${statusCode}`);
