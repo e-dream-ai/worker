@@ -223,8 +223,8 @@ importers:
         specifier: ^16.6.1
         version: 16.6.1
       envalid:
-        specifier: ^8.2.0
-        version: 8.2.0
+        specifier: ^9.0.0
+        version: 9.0.0
       express:
         specifier: ^5.3.0
         version: 5.3.0(supports-color@5.5.0)
@@ -1221,9 +1221,9 @@ packages:
     resolution: {integrity: sha512-mIteYONiEfc4xWf2F1WXovh1c8npzS00vNeiUPdwFF+QlVJni+gNvpQltLMQhob8rew/bWWc/bGTuUr0EUGt0w==}
     engines: {node: '>= 0.8'}
 
-  envalid@8.2.0:
-    resolution: {integrity: sha512-CkPvea95dwMYE1wnKX5mQXkOpiMs9O+ncv8NqZy+gW7FuzpUp06KTdUHb18xFG8CqQHmfmRqGLF5DuGaBWNrSw==}
-    engines: {node: '>=18'}
+  envalid@9.0.0:
+    resolution: {integrity: sha512-yGeeseY35RhYaDpBsNgL/fEaBqCsnCsRGCOmWHGLR+gaLE22Yk8fYbwkarIQxV2i4rj0F86EIFd32Yi0fqIZWQ==}
+    engines: {node: '>=22'}
 
   es-define-property@1.0.1:
     resolution: {integrity: sha512-e3nRfgfUZ4rNGL232gUgX06QNyyez04KdjFrF+LTRoOXmrOgFKDg4BCdsjW8EnT69eqdYGmRpJwiPVYNrCaW3g==}
@@ -3277,9 +3277,7 @@ snapshots:
 
   encodeurl@2.0.3: {}
 
-  envalid@8.2.0:
-    dependencies:
-      tslib: 2.8.1
+  envalid@9.0.0: {}
 
   es-define-property@1.0.1: {}
 
