@@ -108,8 +108,8 @@ const run = async () => {
 
   const interval = setInterval(async () => {
     try {
-      const counts = await queue.getJobCounts('wait', 'active', 'delayed', 'paused');
-      const remaining = (counts.wait || 0) + (counts.active || 0) + (counts.delayed || 0) + (counts.paused || 0);
+      const counts = await queue.getJobCounts('wait', 'active', 'delayed');
+      const remaining = (counts.wait || 0) + (counts.active || 0) + (counts.delayed || 0);
 
       if (remaining === 0) {
         clearInterval(interval);
