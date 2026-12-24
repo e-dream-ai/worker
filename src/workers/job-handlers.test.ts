@@ -445,6 +445,14 @@ describe('handleEnhanceVideoJob', () => {
     expect(sentInput()).toMatchObject({ video_uuid: SOURCE, upscale_factor: 2, interpolation_factor: 2, ...data });
   });
 
+  test('passes the RIFE scale on, and leaves it to the container when unset', async () => {
+    await enhance({ video_uuid: SOURCE, rife_scale: 0.5 });
+    expect(sentInput()).toMatchObject({ rife_scale: 0.5 });
+    mocks.run.mockClear();
+    await enhance({ video_uuid: SOURCE });
+    expect(sentInput()).not.toHaveProperty('rife_scale');
+  });
+
   test.each([
     ['no video', {}],
     ['two videos', { video_uuid: SOURCE, video_url: ALLOWED_URL }],
