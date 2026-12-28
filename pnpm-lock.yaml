@@ -190,17 +190,17 @@ importers:
   .:
     dependencies:
       '@aws-sdk/client-s3':
-        specifier: ^3.1193.0
-        version: 3.1193.0
+        specifier: ^3.1194.0
+        version: 3.1194.0
       '@aws-sdk/s3-request-presigner':
-        specifier: ^3.1193.0
-        version: 3.1193.0
+        specifier: ^3.1194.0
+        version: 3.1194.0
       '@bull-board/api':
-        specifier: ^9.14.0
-        version: 9.14.0(@bull-board/ui@9.14.0(bullmq@6.7.14(ioredis@5.11.1(supports-color@5.5.0)))(typescript@6.0.3))(bullmq@6.7.14(ioredis@5.11.1(supports-color@5.5.0)))(typescript@6.0.3)
+        specifier: ^9.15.0
+        version: 9.15.0(@bull-board/ui@9.15.0(bullmq@6.9.0(ioredis@5.11.1(supports-color@5.5.0)))(typescript@6.0.3))(bullmq@6.9.0(ioredis@5.11.1(supports-color@5.5.0)))(typescript@6.0.3)
       '@bull-board/express':
-        specifier: ^9.14.0
-        version: 9.14.0(bullmq@6.7.14(ioredis@5.11.1(supports-color@5.5.0)))(supports-color@5.5.0)(typescript@6.0.3)
+        specifier: ^9.15.0
+        version: 9.15.0(bullmq@6.9.0(ioredis@5.11.1(supports-color@5.5.0)))(supports-color@5.5.0)(typescript@6.0.3)
       '@commander-js/extra-typings':
         specifier: ~15.1.0
         version: 15.1.0(commander@15.1.0)
@@ -208,14 +208,14 @@ importers:
         specifier: ^1.11.0
         version: 1.11.0
       '@runpod/typescript-api-sdk':
-        specifier: 2.1.0
-        version: 2.1.0
+        specifier: 2.2.0
+        version: 2.2.0
       axios:
         specifier: ^1.22.0
         version: 1.22.0(debug@4.4.3(supports-color@5.5.0))(supports-color@5.5.0)
       bullmq:
-        specifier: ^6.7.14
-        version: 6.7.14(ioredis@5.11.1(supports-color@5.5.0))
+        specifier: ^6.9.0
+        version: 6.9.0(ioredis@5.11.1(supports-color@5.5.0))
       commander:
         specifier: ^15.1.0
         version: 15.1.0
@@ -296,8 +296,8 @@ importers:
         specifier: ^9.1.7
         version: 9.1.7
       lint-staged:
-        specifier: ^17.7.0
-        version: 17.7.0
+        specifier: ^17.7.1
+        version: 17.7.1
       node:
         specifier: runtime:^26.0.0
         version: runtime:26.15.1
@@ -323,8 +323,8 @@ packages:
     resolution: {integrity: sha512-W8qHobioYECJiH7Z6VvkFhkvpFKvN0Uup4MMYvSdWypZvHyd2bmeRwjpI/UWPHOUbYgU6RzoW39pr5YTkloj5Q==}
     engines: {node: '>=20.0.0'}
 
-  '@aws-sdk/client-s3@3.1193.0':
-    resolution: {integrity: sha512-20RFw8yXwo0+jFmVB9fXN1geoTc1opIfKeFRl5afZExAp7hYO8MHw4cW4F8UcQfWMD7kUXy2pXRf8qHzpqEcOg==}
+  '@aws-sdk/client-s3@3.1194.0':
+    resolution: {integrity: sha512-scABXLy7luUoFY8c7hDxul38lhfheavePbECFINiLfPQENA22aThyR8dAE5KL6P+p6XrlsO1Tu4uWRCuWsgY/Q==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/core@3.982.2':
@@ -371,8 +371,8 @@ packages:
     resolution: {integrity: sha512-WMKqcts+bR+F6tWUuQD7k/B1W5swrHzB2sB0zrq+CqweUd6yLYsAPVHXXAeDZ43/yir0pJiWmmSZAb384JZ55g==}
     engines: {node: '>=20.0.0'}
 
-  '@aws-sdk/s3-request-presigner@3.1193.0':
-    resolution: {integrity: sha512-zRWu6x3Tnu5qpF5U2b0OVzMKFaIXBbWCBC4kpxc0YMPl3vyo3WiTNMydPRBoZr+NhTqhyChepbd1yczL49tppQ==}
+  '@aws-sdk/s3-request-presigner@3.1194.0':
+    resolution: {integrity: sha512-HdGZ8zAS3UJDEgaUCIArNvoBVk8CrOtqTTjQveApz3XPY0mX0ay36u5ZUm8RViMbhF9OBbj2oYiAT67shOuxhA==}
     engines: {node: '>=20.0.0'}
 
   '@aws-sdk/signature-v4-multi-region@3.996.53':
@@ -416,10 +416,10 @@ packages:
     resolution: {integrity: sha512-6zABk/ECA/QYSCQ1NGiVwwbQerUCZ+TQbp64Q3AgmfNvurHH0j8TtXa1qbShXA6qqkpAj4V5W8pP6mLe1mcMqA==}
     engines: {node: '>=18'}
 
-  '@bull-board/api@9.14.0':
-    resolution: {integrity: sha512-4RQgT8Uj8wU1G2vw3qBJq1u0c/GwmGBP5+zZEfk7T1juzjeSal5qQ1U4AV59xftm4TW867IfUIIBqEyY7dhfKQ==}
+  '@bull-board/api@9.15.0':
+    resolution: {integrity: sha512-5cUhHGik63598HKJS+DKDERY1bcmrrn2nQvOc9ixB70WCU28kkS8likmex9hUrMSOxChsKD4oISDBef542Ts7g==}
     peerDependencies:
-      '@bull-board/ui': 9.14.0
+      '@bull-board/ui': 9.15.0
       bull: ^4.16.5
       bullmq: ^5.56.0 || ^6.0.0
     peerDependenciesMeta:
@@ -428,11 +428,11 @@ packages:
       bullmq:
         optional: true
 
-  '@bull-board/express@9.14.0':
-    resolution: {integrity: sha512-RG5ugsIiuPB0ht53czpLA+lbKMQG3OX1DseL0Kz8CTBt8tgFQFoxjcRcMKSxMSgRu9BisZUsU6yclhMbUX+hBA==}
+  '@bull-board/express@9.15.0':
+    resolution: {integrity: sha512-OOhdoChR6xW5Qxb7Esc+5F7Orzg6kyzLorQeZwbmEdPIcxU/DfqQgv4f8iMp0q3QDO+KXAU0qKBQiPJx7063aQ==}
 
-  '@bull-board/ui@9.14.0':
-    resolution: {integrity: sha512-9ipMKMSeYWlqQBnrrxXGkWjNZk/Rj3ALTrrPuHHOldPw975Br2D8TFCGF/rU0Jgw2qgB+jc1vOkRFjXLhZti1A==}
+  '@bull-board/ui@9.15.0':
+    resolution: {integrity: sha512-IHXlWSzPaNJzUlxCPvdl0id9731c1lejLJ+6kt6yVusuWCafe2NM2Bp+cGIiYx4IuAXT3WvRph/MhCiPhxtxFw==}
 
   '@cacheable/memory@2.2.2':
     resolution: {integrity: sha512-3hVfIqv0zB6W6TmFQS/O5qJY5G/PHpIFWn97VJso4m/GhjQra3X5Pwr7ST1e2QH5I0XBVCY55IK4ZvaP/HO1qw==}
@@ -841,10 +841,6 @@ packages:
   '@rolldown/pluginutils@1.1.2':
     resolution: {integrity: sha512-9r1cDtD0TxNBF9lVoW3Xj29xy+K+6581w4SN++wpqCDp+PG7i6hL1iU6H3pxy0ULkApALahn4s8uvN/AsKAIWA==}
 
-  '@runpod/typescript-api-sdk@2.1.0':
-    resolution: {integrity: sha512-QkynuawuDLuNCSxFS2Tav9k3HQBi2rm3qFhxRSQL0Tm64xC2szMwunXdQ8ILEXDYX56mImzqJV3gxpSMhVHI5Q==}
-    engines: {node: '>=20'}
-
   '@runpod/typescript-api-sdk@2.2.0':
     resolution: {integrity: sha512-I3DTGFggXKT/i2zniZqGivhB1P0P5fDVZam9CKYKQYys19ND2ZFJeehAsymOn01jL+R7FV4kyPXpH+9VMATRyA==}
     engines: {node: '>=20'}
@@ -1091,8 +1087,8 @@ packages:
     resolution: {integrity: sha512-yQbXgO/OSZVD2IsiLlro+7Hf6Q18EJrKSEsdoMzKePKXct3gvD8oLcOQdIzGupr5Fj+EDe8gO/lxc1BzfMpxvA==}
     engines: {node: '>=8'}
 
-  bullmq@6.7.14:
-    resolution: {integrity: sha512-2K39D958zVZhtV1L+1HO1EpRxuLd+isCedyas3vf0jRrjcodm0Q3TozPndz6OEK7yzrUaIHkJQV5kSVt5/Qa8Q==}
+  bullmq@6.9.0:
+    resolution: {integrity: sha512-35XNWLoMXQkORu/LXpVGjHzs/TMkCNaDtYgg2rEguPQLgRLTEIYmZCZ7iih4Mrj1PQwHDrULER6MVrjnJRDOLg==}
     engines: {node: '>=14.18.0'}
     peerDependencies:
       bullmq-otel: '>=2.0.0'
@@ -1643,8 +1639,8 @@ packages:
     resolution: {integrity: sha512-WkUDrojuJs0xkgGf2udWxa3yGBRxPtxUkB79i6aCZLRgc7PM8fZe9TosfPDcvEpQZbuFASnHYmRLBLUbmLOIIA==}
     engines: {node: '>= 12.0.0'}
 
-  lint-staged@17.7.0:
-    resolution: {integrity: sha512-Sd6NxkMgy7tSRicpCTSUWxnE6gIdAdaZvHGqo/AVlhkosx5YbN+TGAY5Vz8qMn/4KKTceXRQidrkYd6paMybRw==}
+  lint-staged@17.7.1:
+    resolution: {integrity: sha512-JdwpDBcnWeHQY1XLVQVErxcpt5ty2s0u4gAEQ36n8GuJIa32R6w9FDg6uRJlPHt9jPigKHpM/TQkpWqkTvxj5Q==}
     engines: {node: '>=22.22.1'}
     hasBin: true
 
@@ -2380,7 +2376,7 @@ snapshots:
       '@smithy/types': 4.21.0
       tslib: 2.9.1
 
-  '@aws-sdk/client-s3@3.1193.0':
+  '@aws-sdk/client-s3@3.1194.0':
     dependencies:
       '@aws-sdk/checksums': 3.1003.0
       '@aws-sdk/core': 3.982.2
@@ -2510,7 +2506,7 @@ snapshots:
       '@smithy/types': 4.21.0
       tslib: 2.9.1
 
-  '@aws-sdk/s3-request-presigner@3.1193.0':
+  '@aws-sdk/s3-request-presigner@3.1194.0':
     dependencies:
       '@aws-sdk/core': 3.982.2
       '@aws-sdk/signature-v4-multi-region': 3.996.53
@@ -2562,20 +2558,20 @@ snapshots:
 
   '@bcoe/v8-coverage@1.0.2': {}
 
-  '@bull-board/api@9.14.0(@bull-board/ui@9.14.0(bullmq@6.7.14(ioredis@5.11.1(supports-color@5.5.0)))(typescript@6.0.3))(bullmq@6.7.14(ioredis@5.11.1(supports-color@5.5.0)))(typescript@6.0.3)':
+  '@bull-board/api@9.15.0(@bull-board/ui@9.15.0(bullmq@6.9.0(ioredis@5.11.1(supports-color@5.5.0)))(typescript@6.0.3))(bullmq@6.9.0(ioredis@5.11.1(supports-color@5.5.0)))(typescript@6.0.3)':
     dependencies:
-      '@bull-board/ui': 9.14.0(bullmq@6.7.14(ioredis@5.11.1(supports-color@5.5.0)))(typescript@6.0.3)
+      '@bull-board/ui': 9.15.0(bullmq@6.9.0(ioredis@5.11.1(supports-color@5.5.0)))(typescript@6.0.3)
       redis-info: 3.1.0
       valibot: 1.6.0(typescript@6.0.3)
     optionalDependencies:
-      bullmq: 6.7.14(ioredis@5.11.1(supports-color@5.5.0))
+      bullmq: 6.9.0(ioredis@5.11.1(supports-color@5.5.0))
     transitivePeerDependencies:
       - typescript
 
-  '@bull-board/express@9.14.0(bullmq@6.7.14(ioredis@5.11.1(supports-color@5.5.0)))(supports-color@5.5.0)(typescript@6.0.3)':
+  '@bull-board/express@9.15.0(bullmq@6.9.0(ioredis@5.11.1(supports-color@5.5.0)))(supports-color@5.5.0)(typescript@6.0.3)':
     dependencies:
-      '@bull-board/api': 9.14.0(@bull-board/ui@9.14.0(bullmq@6.7.14(ioredis@5.11.1(supports-color@5.5.0)))(typescript@6.0.3))(bullmq@6.7.14(ioredis@5.11.1(supports-color@5.5.0)))(typescript@6.0.3)
-      '@bull-board/ui': 9.14.0(bullmq@6.7.14(ioredis@5.11.1(supports-color@5.5.0)))(typescript@6.0.3)
+      '@bull-board/api': 9.15.0(@bull-board/ui@9.15.0(bullmq@6.9.0(ioredis@5.11.1(supports-color@5.5.0)))(typescript@6.0.3))(bullmq@6.9.0(ioredis@5.11.1(supports-color@5.5.0)))(typescript@6.0.3)
+      '@bull-board/ui': 9.15.0(bullmq@6.9.0(ioredis@5.11.1(supports-color@5.5.0)))(typescript@6.0.3)
       ejs: 6.0.1
       express: 5.3.0(supports-color@5.5.0)
     transitivePeerDependencies:
@@ -2584,9 +2580,9 @@ snapshots:
       - supports-color
       - typescript
 
-  '@bull-board/ui@9.14.0(bullmq@6.7.14(ioredis@5.11.1(supports-color@5.5.0)))(typescript@6.0.3)':
+  '@bull-board/ui@9.15.0(bullmq@6.9.0(ioredis@5.11.1(supports-color@5.5.0)))(typescript@6.0.3)':
     dependencies:
-      '@bull-board/api': 9.14.0(@bull-board/ui@9.14.0(bullmq@6.7.14(ioredis@5.11.1(supports-color@5.5.0)))(typescript@6.0.3))(bullmq@6.7.14(ioredis@5.11.1(supports-color@5.5.0)))(typescript@6.0.3)
+      '@bull-board/api': 9.15.0(@bull-board/ui@9.15.0(bullmq@6.9.0(ioredis@5.11.1(supports-color@5.5.0)))(typescript@6.0.3))(bullmq@6.9.0(ioredis@5.11.1(supports-color@5.5.0)))(typescript@6.0.3)
     transitivePeerDependencies:
       - bull
       - bullmq
@@ -2871,11 +2867,6 @@ snapshots:
     optional: true
 
   '@rolldown/pluginutils@1.1.2': {}
-
-  '@runpod/typescript-api-sdk@2.1.0':
-    dependencies:
-      openapi-fetch: 0.17.0
-      structured-headers: 2.1.1
 
   '@runpod/typescript-api-sdk@2.2.0':
     dependencies:
@@ -3185,7 +3176,7 @@ snapshots:
     dependencies:
       fill-range: 7.1.1
 
-  bullmq@6.7.14(ioredis@5.11.1(supports-color@5.5.0)):
+  bullmq@6.9.0(ioredis@5.11.1(supports-color@5.5.0)):
     dependencies:
       cron-parser: 5.10.7
       msgpackr: 2.1.4
@@ -3701,7 +3692,7 @@ snapshots:
       lightningcss-win32-arm64-msvc: 1.33.0
       lightningcss-win32-x64-msvc: 1.33.0
 
-  lint-staged@17.7.0:
+  lint-staged@17.7.1:
     dependencies:
       picomatch: 4.0.7
       string-argv: 0.4.0
