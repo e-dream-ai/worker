@@ -429,6 +429,7 @@ export async function handleEnhanceVideoJob(job: Job): Promise<any> {
     upscale_factor = 2,
     interpolation_factor = 2,
     output_fps,
+    rife_scale,
     output_format = 'mp4',
     tile_size = 1024,
     tile_padding = 10,
@@ -452,6 +453,11 @@ export async function handleEnhanceVideoJob(job: Job): Promise<any> {
 
   if (typeof output_fps === 'number') {
     input.output_fps = output_fps;
+  }
+
+  // RIFE's working scale: 0.5 follows fast motion, 2 fine detail, 0 lets the container choose
+  if (typeof rife_scale === 'number') {
+    input.rife_scale = rife_scale;
   }
 
   if (Boolean(video_url) === Boolean(video_uuid)) {
